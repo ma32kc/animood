@@ -1,0 +1,1390 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "AniMood API",
+        "description": "API documentation for AniMood project — Anime Diary with Emotion Based Recommendations",
+        "contact": {
+            "name": "AniMood Team",
+            "email": "support@animood.app"
+        },
+        "license": {
+            "name": "MIT",
+            "url": "https://opensource.org/licenses/MIT"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://127.0.0.1:8000",
+            "description": "Production API server"
+        }
+    ],
+    "paths": {
+        "/api/ai-logs": {
+            "get": {
+                "tags": [
+                    "AI Logs"
+                ],
+                "summary": "Get AI logs of current user",
+                "description": "Returns a list of AI logs for the authenticated user",
+                "operationId": "dbad35af239d79584e14a28c36a08ad1",
+                "responses": {
+                    "200": {
+                        "description": "List of AI logs",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AiLogResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/analytics/mood-over-time": {
+            "get": {
+                "tags": [
+                    "Analytics"
+                ],
+                "summary": "Get mood over time",
+                "description": "Returns mood count grouped by month for current user",
+                "operationId": "5b062fae2157f219c59f8f25ca0f7b8b",
+                "responses": {
+                    "200": {
+                        "description": "Mood over time data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/MoodOverTimeResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/anime": {
+            "get": {
+                "tags": [
+                    "Anime"
+                ],
+                "summary": "Get list of anime",
+                "description": "Returns a list of all anime",
+                "operationId": "64246780fc8f615c9576a3150434608b",
+                "responses": {
+                    "200": {
+                        "description": "List of anime",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AnimeResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/anime/{id}": {
+            "get": {
+                "tags": [
+                    "Anime"
+                ],
+                "summary": "Get anime details",
+                "description": "Returns details of a specific anime",
+                "operationId": "3000ed29185eba1830ca34411c4853c0",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Anime ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Anime details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnimeResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Anime not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/anime/import": {
+            "post": {
+                "tags": [
+                    "Anime"
+                ],
+                "summary": "Import anime from Shikimori",
+                "description": "Imports anime by shikimori_id into local database",
+                "operationId": "295945aa611111c1fec89bfbc74daace",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "shikimori_id"
+                                ],
+                                "properties": {
+                                    "shikimori_id": {
+                                        "type": "integer",
+                                        "example": 17074
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Imported anime",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AnimeResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/register": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Register new user",
+                "description": "Registers a new user and returns the user object",
+                "operationId": "8a56853624e025573120a09a4c75d468",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "User created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Login user",
+                "description": "Authenticates a user and returns an access token",
+                "operationId": "a3b306d14572d1f4bd6c064b3233e7b8",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/LoginRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Authentication token",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/AuthTokenResource"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "Invalid credentials"
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                }
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Logout user",
+                "description": "Revokes the current user's access token",
+                "operationId": "fe8f3429cd6979b3b4517e186505f9f9",
+                "responses": {
+                    "200": {
+                        "description": "User logged out",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Logged out"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/me": {
+            "get": {
+                "tags": [
+                    "Authentication"
+                ],
+                "summary": "Get current user",
+                "description": "Returns the authenticated user object",
+                "operationId": "9d9bc556f927575aa492a88c28fe5908",
+                "responses": {
+                    "200": {
+                        "description": "Current user data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserResource"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/episode-logs": {
+            "get": {
+                "tags": [
+                    "Episode Logs"
+                ],
+                "summary": "Get episode logs of current user",
+                "description": "Returns a list of episode logs for the authenticated user",
+                "operationId": "e310c7a93a27abb9138412ffcbfc2ff1",
+                "responses": {
+                    "200": {
+                        "description": "List of episode logs",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/EpisodeLogResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Episode Logs"
+                ],
+                "summary": "Create new episode log",
+                "description": "Creates a new episode log for the authenticated user",
+                "operationId": "0990ccd080b714688dcb9a5986fc0a49",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/StoreEpisodeLogRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Episode log created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EpisodeLogResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/episode-logs/{id}": {
+            "get": {
+                "tags": [
+                    "Episode Logs"
+                ],
+                "summary": "Get episode log details",
+                "description": "Returns details of a specific episode log",
+                "operationId": "c0b13a77525e898b5757f3f51e346b17",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "EpisodeLog ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Episode log details",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EpisodeLogResource"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "Episode log not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "put": {
+                "tags": [
+                    "Episode Logs"
+                ],
+                "summary": "Update episode log",
+                "description": "Updates an episode log",
+                "operationId": "76bdf9b6a89a150c471e1f6c640135b8",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "EpisodeLog ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateEpisodeLogRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Episode log updated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EpisodeLogResource"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Episode Logs"
+                ],
+                "summary": "Delete episode log",
+                "description": "Deletes an episode log",
+                "operationId": "2be1f157e0110517f22feee2685d5b1b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "EpisodeLog ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Episode log deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Deleted"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/episode-logs/{id}/analyze": {
+            "post": {
+                "tags": [
+                    "Episode Logs"
+                ],
+                "summary": "Analyze episode log with AI",
+                "description": "Generates AI comment for the given episode log",
+                "operationId": "50583f9f0fe073f74a15cb958a7d135e",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "EpisodeLog ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "AI comment generated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "ai_comment": {
+                                            "type": "string",
+                                            "example": "Звучит, как очень яркий и вдохновляющий эпизод!"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/profile/summary": {
+            "get": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Get anime personality summary",
+                "description": "Returns an AI-generated personality summary based on user mood logs",
+                "operationId": "05b2afeabc97a462825a730cf33d638b",
+                "responses": {
+                    "200": {
+                        "description": "Profile summary",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/ProfileSummaryResource"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/profile/emotions-stats": {
+            "get": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Get emotions statistics",
+                "description": "Returns statistics of user emotions",
+                "operationId": "e3a2051d21ed569ea63839fd669bfefd",
+                "responses": {
+                    "200": {
+                        "description": "Emotions statistics",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/EmotionsStatsResponseResource"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/profile/top-anime": {
+            "get": {
+                "tags": [
+                    "Profile"
+                ],
+                "summary": "Get top anime by mood",
+                "description": "Returns top anime for each mood based on user episode logs",
+                "operationId": "bec2acc14bfcb5f7950a0eeb71f83d04",
+                "responses": {
+                    "200": {
+                        "description": "Top anime by mood",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "properties": {
+                                            "mood": {
+                                                "type": "string",
+                                                "example": "Happy"
+                                            },
+                                            "anime": {
+                                                "type": "array",
+                                                "items": {
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": "integer",
+                                                            "example": 1
+                                                        },
+                                                        "title": {
+                                                            "type": "string",
+                                                            "example": "Naruto"
+                                                        },
+                                                        "image": {
+                                                            "type": "string",
+                                                            "example": "https://shikimori.one/system/animes/original/20.jpg"
+                                                        }
+                                                    },
+                                                    "type": "object"
+                                                }
+                                            }
+                                        },
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/recommendations/generate": {
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Generate anime recommendations based on mood and feedback",
+                "description": "Returns a list of 3 anime recommendations based on user's mood and feedback for an anime",
+                "operationId": "89472cc8e71b0dd7b2917736921495fe",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/GenerateRecommendationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Recommendations generated",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecommendationResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "422": {
+                        "description": "Validation error"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/recommendations/history": {
+            "get": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Get recommendations history",
+                "description": "Returns history of AI recommendations for the user",
+                "operationId": "5664d0592e3a506c4756c2302a9e5a50",
+                "responses": {
+                    "200": {
+                        "description": "Recommendations history",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "$ref": "#/components/schemas/AiLogResource"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ai-logs/{id}": {
+            "delete": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Delete AI log (recommendation)",
+                "description": "Deletes an AI log (recommendation) for the authenticated user",
+                "operationId": "3aa0cdcc5deb5091449132dd29567767",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "AiLog ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "AI log deleted",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Deleted"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "AI log not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/recommendations/re-run/{id}": {
+            "post": {
+                "tags": [
+                    "Recommendations"
+                ],
+                "summary": "Re-run AI recommendation",
+                "description": "Re-generates recommendations based on existing AiLog",
+                "operationId": "8bfb996ea619b110833c09ac750b4ed6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "AiLog ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "New recommendations",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RecommendationResponseResource"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "AiLog not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/shikimori/search": {
+            "get": {
+                "tags": [
+                    "Shikimori"
+                ],
+                "summary": "Search anime in Shikimori",
+                "description": "Searches anime in Shikimori API",
+                "operationId": "f41f95dc8194f7a2af1cc48b3012bdf8",
+                "parameters": [
+                    {
+                        "name": "query",
+                        "in": "query",
+                        "description": "Search query",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Search results",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/shikimori/anime/{id}": {
+            "get": {
+                "tags": [
+                    "Shikimori"
+                ],
+                "summary": "Get anime by ID from Shikimori",
+                "description": "Gets full anime info from Shikimori API",
+                "operationId": "04b1c5916dfb04a0673bab648a051123",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "Shikimori Anime ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Anime data",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "LoginRequest": {
+                "required": [
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "john@example.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "secret123"
+                    }
+                },
+                "type": "object"
+            },
+            "RegisterRequest": {
+                "required": [
+                    "name",
+                    "email",
+                    "password"
+                ],
+                "properties": {
+                    "name": {
+                        "type": "string",
+                        "example": "John Doe"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "john@example.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "secret123"
+                    }
+                },
+                "type": "object"
+            },
+            "StoreEpisodeLogRequest": {
+                "required": [
+                    "anime_id",
+                    "episode_number",
+                    "mood"
+                ],
+                "properties": {
+                    "anime_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "episode_number": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "mood": {
+                        "type": "string",
+                        "example": "Excited"
+                    },
+                    "text": {
+                        "type": "string",
+                        "example": "The fight scene was epic!",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "UpdateEpisodeLogRequest": {
+                "properties": {
+                    "mood": {
+                        "type": "string",
+                        "example": "Relaxed"
+                    },
+                    "text": {
+                        "type": "string",
+                        "example": "Loved the pacing of this episode.",
+                        "nullable": true
+                    }
+                },
+                "type": "object"
+            },
+            "GenerateRecommendationRequest": {
+                "required": [
+                    "anime_id",
+                    "mood",
+                    "text"
+                ],
+                "properties": {
+                    "anime_id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "mood": {
+                        "type": "string",
+                        "example": "Happy"
+                    },
+                    "text": {
+                        "type": "string",
+                        "example": "Это было очень легкое и радостное аниме, мне понравились герои."
+                    }
+                },
+                "type": "object"
+            },
+            "AiLogResource": {
+                "required": [
+                    "id",
+                    "anime",
+                    "mood",
+                    "input_text",
+                    "ai_response",
+                    "created_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "anime": {
+                        "$ref": "#/components/schemas/AnimeResource"
+                    },
+                    "mood": {
+                        "type": "string",
+                        "example": "Happy"
+                    },
+                    "input_text": {
+                        "type": "string",
+                        "example": "This episode was amazing!"
+                    },
+                    "ai_response": {
+                        "type": "string",
+                        "example": "I'm glad you enjoyed it! Here's a recommendation."
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-06-11T18:00:00"
+                    }
+                },
+                "type": "object"
+            },
+            "AnimeResource": {
+                "required": [
+                    "id",
+                    "shikimori_id",
+                    "title",
+                    "description"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "shikimori_id": {
+                        "type": "integer",
+                        "example": 20
+                    },
+                    "title": {
+                        "type": "string",
+                        "example": "Naruto"
+                    },
+                    "title_en": {
+                        "type": "string",
+                        "example": "Naruto"
+                    },
+                    "title_jp": {
+                        "type": "string",
+                        "example": "ナルト"
+                    },
+                    "title_ru": {
+                        "type": "string",
+                        "example": "Наруто"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "A story about a ninja who dreams of becoming Hokage."
+                    },
+                    "image": {
+                        "type": "string",
+                        "example": "https://shikimori.one/system/animes/original/20.jpg"
+                    },
+                    "episodes": {
+                        "type": "integer",
+                        "example": 220
+                    },
+                    "aired_on": {
+                        "type": "string",
+                        "format": "date",
+                        "example": "2002-10-03"
+                    },
+                    "status": {
+                        "type": "string",
+                        "example": "released"
+                    },
+                    "rating": {
+                        "type": "string",
+                        "example": "pg_13"
+                    },
+                    "score": {
+                        "type": "string",
+                        "example": "8.01"
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "AuthTokenResource": {
+                "required": [
+                    "token"
+                ],
+                "properties": {
+                    "token": {
+                        "type": "string",
+                        "example": "eyJ0eXAiOiJKV1QiLCJhbGci..."
+                    }
+                },
+                "type": "object"
+            },
+            "EmotionStatsResource": {
+                "required": [
+                    "mood",
+                    "count",
+                    "percentage"
+                ],
+                "properties": {
+                    "mood": {
+                        "type": "string",
+                        "example": "Happy"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "example": 12
+                    },
+                    "percentage": {
+                        "type": "number",
+                        "format": "float",
+                        "example": 33.3
+                    }
+                },
+                "type": "object"
+            },
+            "EmotionsStatsResponseResource": {
+                "required": [
+                    "data",
+                    "total"
+                ],
+                "properties": {
+                    "data": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/EmotionStatsResource"
+                        }
+                    },
+                    "total": {
+                        "type": "integer",
+                        "example": 36
+                    }
+                },
+                "type": "object"
+            },
+            "EpisodeLogResource": {
+                "required": [
+                    "id",
+                    "anime",
+                    "episode_number",
+                    "mood",
+                    "text",
+                    "created_at"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "anime": {
+                        "$ref": "#/components/schemas/AnimeResource"
+                    },
+                    "episode_number": {
+                        "type": "integer",
+                        "example": 5
+                    },
+                    "mood": {
+                        "type": "string",
+                        "example": "Excited"
+                    },
+                    "text": {
+                        "type": "string",
+                        "example": "The fight scene was epic!",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2025-06-11T18:00:00"
+                    }
+                },
+                "type": "object"
+            },
+            "MoodOverTimeResource": {
+                "required": [
+                    "month",
+                    "mood",
+                    "count"
+                ],
+                "properties": {
+                    "month": {
+                        "type": "string",
+                        "example": "2025-06"
+                    },
+                    "mood": {
+                        "type": "string",
+                        "example": "Happy"
+                    },
+                    "count": {
+                        "type": "integer",
+                        "example": 12
+                    }
+                },
+                "type": "object"
+            },
+            "ProfileSummaryResource": {
+                "required": [
+                    "summary",
+                    "mood_stats"
+                ],
+                "properties": {
+                    "summary": {
+                        "type": "string",
+                        "example": "Ты — 70% меланхолик, 30% романтик. Ты любишь глубокие, трогательные истории."
+                    },
+                    "mood_stats": {
+                        "type": "array",
+                        "items": {
+                            "properties": {
+                                "mood": {
+                                    "type": "string",
+                                    "example": "Happy"
+                                },
+                                "count": {
+                                    "type": "integer",
+                                    "example": 12
+                                }
+                            },
+                            "type": "object"
+                        }
+                    }
+                },
+                "type": "object"
+            },
+            "RecommendationResponseResource": {
+                "required": [
+                    "recommendations",
+                    "raw_response"
+                ],
+                "properties": {
+                    "recommendations": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "example": "Your Name"
+                        }
+                    },
+                    "raw_response": {
+                        "type": "string",
+                        "example": "- Your Name\\n- Violet Evergarden\\n- Clannad"
+                    }
+                },
+                "type": "object"
+            },
+            "UserResource": {
+                "required": [
+                    "id",
+                    "name",
+                    "email"
+                ],
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "John Doe"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "john@example.com"
+                    },
+                    "email_verified_at": {
+                        "type": "string",
+                        "format": "date-time",
+                        "nullable": true
+                    },
+                    "created_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    },
+                    "updated_at": {
+                        "type": "string",
+                        "format": "date-time"
+                    }
+                },
+                "type": "object"
+            }
+        },
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Use your Bearer token to access this API",
+                "name": "Authorization",
+                "in": "header",
+                "bearerFormat": "JWT",
+                "scheme": "bearer"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "AI Logs",
+            "description": "User AI logs"
+        },
+        {
+            "name": "Analytics",
+            "description": "User analytics"
+        },
+        {
+            "name": "Anime",
+            "description": "Anime list and details"
+        },
+        {
+            "name": "Authentication",
+            "description": "User authentication and authorization"
+        },
+        {
+            "name": "Episode Logs",
+            "description": "User episode logs"
+        },
+        {
+            "name": "Profile",
+            "description": "User profile analytics"
+        },
+        {
+            "name": "Recommendations",
+            "description": "AI-based anime recommendations"
+        },
+        {
+            "name": "Shikimori",
+            "description": "Integration with Shikimori API"
+        }
+    ]
+}
