@@ -5,6 +5,7 @@ namespace App\Policies;
 use App\Models\EpisodeLog;
 use App\Models\User;
 use Illuminate\Auth\Access\Response;
+use Log;
 
 class EpisodeLogPolicy
 {

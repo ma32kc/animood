@@ -31,14 +31,15 @@ class SyncShikimoriAnime extends Command
                 $data = $this->shikimoriApiService->getAnime($anime->shikimori_id);
 
                 $anime->update([
-                    'score'    => $data['score'] ?? $anime->score,
-                    'status'   => $data['status'] ?? $anime->status,
+                    'description' => $data['description'] ?? $anime->description,
+                    'score' => $data['score'] ?? $anime->score,
+                    'status' => $data['status'] ?? $anime->status,
                     'episodes' => $data['episodes'] ?? $anime->episodes,
                 ]);
 
                 $this->info("Updated: {$anime->title} (ID: {$anime->id})");
             } catch (\Throwable $e) {
-                $this->error("Failed to update anime ID {$anime->id}: " . $e->getMessage());
+                $this->error("Failed to update anime ID {$anime->id}: ".$e->getMessage());
             }
         }
 

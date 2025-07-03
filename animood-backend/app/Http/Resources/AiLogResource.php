@@ -23,6 +23,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class AiLogResource extends JsonResource
 {
+    public static $wrap = null;
+    
     /**
      * @param Request $request
      * @return array<string, mixed>

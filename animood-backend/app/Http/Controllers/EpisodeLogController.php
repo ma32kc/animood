@@ -7,9 +7,11 @@ namespace App\Http\Controllers;
 use App\Http\Requests\EpisodeLog\StoreEpisodeLogRequest;
 use App\Http\Requests\EpisodeLog\UpdateEpisodeLogRequest;
 use App\Http\Resources\EpisodeLogResource;
+use App\Http\Resources\EpisodeLogResourceCollection;
 use App\Models\EpisodeLog;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
+use Str;
 
 /**
  * @OA\Tag(
@@ -24,6 +26,7 @@ class EpisodeLogController extends Controller
     /**
      * @OA\Get(
      *     path="/api/episode-logs",
+     *     operationId="getEpisodeLogs",
      *     summary="Get episode logs of current user",
      *     description="Returns a list of episode logs for the authenticated user",
      *     tags={"Episode Logs"},
@@ -42,12 +45,13 @@ class EpisodeLogController extends Controller
     {
         $logs = EpisodeLog::with('anime')->where('user_id', Auth::id())->orderByDesc('created_at')->get();
 
-        return EpisodeLogResource::collection($logs);
+        return new EpisodeLogResourceCollection($logs);
     }
 
     /**
      * @OA\Post(
      *     path="/api/episode-logs",
+     *     operationId="createEpisodeLog",
      *     summary="Create new episode log",
      *     description="Creates a new episode log for the authenticated user",
      *     tags={"Episode Logs"},
@@ -73,7 +77,7 @@ class EpisodeLogController extends Controller
             'user_id' => Auth::id(),
             'anime_id' => $request->anime_id,
             'episode_number' => $request->episode_number,
-            'mood' => $request->mood,
+            'mood' => Str::lower($request->mood),
             'text' => $request->text,
         ]);
 
@@ -83,6 +87,7 @@ class EpisodeLogController extends Controller
     /**
      * @OA\Get(
      *     path="/api/episode-logs/{id}",
+     *     operationId="getEpisodeLogDetails",
      *     summary="Get episode log details",
      *     description="Returns details of a specific episode log",
      *     tags={"Episode Logs"},
@@ -115,6 +120,7 @@ class EpisodeLogController extends Controller
     /**
      * @OA\Put(
      *     path="/api/episode-logs/{id}",
+     *     operationId="updateEpisodeLog",
      *     summary="Update episode log",
      *     description="Updates an episode log",
      *     tags={"Episode Logs"},
@@ -149,6 +155,7 @@ class EpisodeLogController extends Controller
     /**
      * @OA\Delete(
      *     path="/api/episode-logs/{id}",
+     *     operationId="deleteEpisodeLog",
      *     summary="Delete episode log",
      *     description="Deletes an episode log",
      *     tags={"Episode Logs"},
@@ -181,6 +188,7 @@ class EpisodeLogController extends Controller
     /**
      * @OA\Post(
      *     path="/api/episode-logs/{id}/analyze",
+     *     operationId="analyzeEpisodeLog",
      *     summary="Analyze episode log with AI",
      *     description="Generates AI comment for the given episode log",
      *     tags={"Episode Logs"},
@@ -220,7 +228,7 @@ class EpisodeLogController extends Controller
 PROMPT;
 
         $response = \OpenAI\Laravel\Facades\OpenAI::chat()->create([
-            'model' => 'gpt-4o',
+            'model' => 'o4-mini',
             'messages' => [
                 ['role' => 'system', 'content' => 'Ты помощник по эмоциональному анализу аниме отзывов.'],
                 ['role' => 'user', 'content' => $prompt],
@@ -232,11 +240,11 @@ PROMPT;
         $aiComment = $response->choices[0]->message->content ?? '';
 
         // Сохраняем
-        $episodeLog->ai_comment = $aiComment;
+        $episodeLog->ai_response = $aiComment;
         $episodeLog->save();
 
         return response()->json([
-            'ai_comment' => $aiComment,
+            'ai_response' => $aiComment,
         ]);
     }
 

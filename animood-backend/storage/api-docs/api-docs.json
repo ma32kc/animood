@@ -27,7 +27,7 @@
                 ],
                 "summary": "Get AI logs of current user",
                 "description": "Returns a list of AI logs for the authenticated user",
-                "operationId": "dbad35af239d79584e14a28c36a08ad1",
+                "operationId": "getAiLogs",
                 "responses": {
                     "200": {
                         "description": "List of AI logs",
@@ -57,7 +57,7 @@
                 ],
                 "summary": "Get mood over time",
                 "description": "Returns mood count grouped by month for current user",
-                "operationId": "5b062fae2157f219c59f8f25ca0f7b8b",
+                "operationId": "getMoodOverTime",
                 "responses": {
                     "200": {
                         "description": "Mood over time data",
@@ -85,19 +85,109 @@
                 "tags": [
                     "Anime"
                 ],
-                "summary": "Get list of anime",
-                "description": "Returns a list of all anime",
-                "operationId": "64246780fc8f615c9576a3150434608b",
+                "summary": "Get list of anime with search, filters, offset, and limit",
+                "description": "Returns a list of anime with optional search, filters, and offset/limit pagination for infinite scroll",
+                "operationId": "getAnimeList",
+                "parameters": [
+                    {
+                        "name": "offset",
+                        "in": "query",
+                        "description": "Number of items to skip",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 0
+                        }
+                    },
+                    {
+                        "name": "limit",
+                        "in": "query",
+                        "description": "Number of items to return",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 24
+                        }
+                    },
+                    {
+                        "name": "search",
+                        "in": "query",
+                        "description": "Search by anime title",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "status",
+                        "in": "query",
+                        "description": "Filter by anime status (e.g., ongoing, released)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rating",
+                        "in": "query",
+                        "description": "Filter by anime rating (e.g., G, PG-13, R)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "aired_from",
+                        "in": "query",
+                        "description": "Filter by anime aired_on date from (YYYY-MM-DD)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "format": "date"
+                        }
+                    },
+                    {
+                        "name": "order",
+                        "in": "query",
+                        "description": "Order anime by field (e.g., popularity, aired_on)",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "popularity",
+                            "enum": [
+                                "popularity",
+                                "aired_on"
+                            ]
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
-                        "description": "List of anime",
+                        "description": "List of anime with offset pagination",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "array",
-                                    "items": {
-                                        "$ref": "#/components/schemas/AnimeResource"
-                                    }
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/AnimeResource"
+                                            }
+                                        },
+                                        "total": {
+                                            "type": "integer",
+                                            "example": 123
+                                        },
+                                        "offset": {
+                                            "type": "integer",
+                                            "example": 0
+                                        },
+                                        "limit": {
+                                            "type": "integer",
+                                            "example": 24
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             }
                         }
@@ -117,7 +207,7 @@
                 ],
                 "summary": "Get anime details",
                 "description": "Returns details of a specific anime",
-                "operationId": "3000ed29185eba1830ca34411c4853c0",
+                "operationId": "getAnimeDetails",
                 "parameters": [
                     {
                         "name": "id",
@@ -159,7 +249,7 @@
                 ],
                 "summary": "Import anime from Shikimori",
                 "description": "Imports anime by shikimori_id into local database",
-                "operationId": "295945aa611111c1fec89bfbc74daace",
+                "operationId": "importAnimeFromShikimori",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -207,8 +297,8 @@
                     "Authentication"
                 ],
                 "summary": "Register new user",
-                "description": "Registers a new user and returns the user object",
-                "operationId": "8a56853624e025573120a09a4c75d468",
+                "description": "Registers a new user and returns the user object with token",
+                "operationId": "registerUser",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -225,7 +315,20 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "$ref": "#/components/schemas/UserResource"
+                                    "required": [
+                                        "token",
+                                        "user"
+                                    ],
+                                    "properties": {
+                                        "token": {
+                                            "type": "string",
+                                            "example": "eyJ0eXAiOiJKV1QiLCJhbGci..."
+                                        },
+                                        "user": {
+                                            "$ref": "#/components/schemas/UserResource"
+                                        }
+                                    },
+                                    "type": "object"
                                 }
                             }
                         }
@@ -243,7 +346,7 @@
                 ],
                 "summary": "Login user",
                 "description": "Authenticates a user and returns an access token",
-                "operationId": "a3b306d14572d1f4bd6c064b3233e7b8",
+                "operationId": "loginUser",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -281,7 +384,7 @@
                 ],
                 "summary": "Logout user",
                 "description": "Revokes the current user's access token",
-                "operationId": "fe8f3429cd6979b3b4517e186505f9f9",
+                "operationId": "logoutUser",
                 "responses": {
                     "200": {
                         "description": "User logged out",
@@ -314,7 +417,7 @@
                 ],
                 "summary": "Get current user",
                 "description": "Returns the authenticated user object",
-                "operationId": "9d9bc556f927575aa492a88c28fe5908",
+                "operationId": "getCurrentUser",
                 "responses": {
                     "200": {
                         "description": "Current user data",
@@ -341,7 +444,7 @@
                 ],
                 "summary": "Get episode logs of current user",
                 "description": "Returns a list of episode logs for the authenticated user",
-                "operationId": "e310c7a93a27abb9138412ffcbfc2ff1",
+                "operationId": "getEpisodeLogs",
                 "responses": {
                     "200": {
                         "description": "List of episode logs",
@@ -369,7 +472,7 @@
                 ],
                 "summary": "Create new episode log",
                 "description": "Creates a new episode log for the authenticated user",
-                "operationId": "0990ccd080b714688dcb9a5986fc0a49",
+                "operationId": "createEpisodeLog",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -409,7 +512,7 @@
                 ],
                 "summary": "Get episode log details",
                 "description": "Returns details of a specific episode log",
-                "operationId": "c0b13a77525e898b5757f3f51e346b17",
+                "operationId": "getEpisodeLogDetails",
                 "parameters": [
                     {
                         "name": "id",
@@ -449,7 +552,7 @@
                 ],
                 "summary": "Update episode log",
                 "description": "Updates an episode log",
-                "operationId": "76bdf9b6a89a150c471e1f6c640135b8",
+                "operationId": "updateEpisodeLog",
                 "parameters": [
                     {
                         "name": "id",
@@ -496,7 +599,7 @@
                 ],
                 "summary": "Delete episode log",
                 "description": "Deletes an episode log",
-                "operationId": "2be1f157e0110517f22feee2685d5b1b",
+                "operationId": "deleteEpisodeLog",
                 "parameters": [
                     {
                         "name": "id",
@@ -541,7 +644,7 @@
                 ],
                 "summary": "Analyze episode log with AI",
                 "description": "Generates AI comment for the given episode log",
-                "operationId": "50583f9f0fe073f74a15cb958a7d135e",
+                "operationId": "analyzeEpisodeLog",
                 "parameters": [
                     {
                         "name": "id",
@@ -586,7 +689,7 @@
                 ],
                 "summary": "Get anime personality summary",
                 "description": "Returns an AI-generated personality summary based on user mood logs",
-                "operationId": "05b2afeabc97a462825a730cf33d638b",
+                "operationId": "getProfileSummary",
                 "responses": {
                     "200": {
                         "description": "Profile summary",
@@ -613,7 +716,7 @@
                 ],
                 "summary": "Get emotions statistics",
                 "description": "Returns statistics of user emotions",
-                "operationId": "e3a2051d21ed569ea63839fd669bfefd",
+                "operationId": "getEmotionsStats",
                 "responses": {
                     "200": {
                         "description": "Emotions statistics",
@@ -640,7 +743,7 @@
                 ],
                 "summary": "Get top anime by mood",
                 "description": "Returns top anime for each mood based on user episode logs",
-                "operationId": "bec2acc14bfcb5f7950a0eeb71f83d04",
+                "operationId": "getTopAnimeByMood",
                 "responses": {
                     "200": {
                         "description": "Top anime by mood",
@@ -696,7 +799,7 @@
                 ],
                 "summary": "Generate anime recommendations based on mood and feedback",
                 "description": "Returns a list of 3 anime recommendations based on user's mood and feedback for an anime",
-                "operationId": "89472cc8e71b0dd7b2917736921495fe",
+                "operationId": "generateRecommendations",
                 "requestBody": {
                     "required": true,
                     "content": {
@@ -736,7 +839,7 @@
                 ],
                 "summary": "Get recommendations history",
                 "description": "Returns history of AI recommendations for the user",
-                "operationId": "5664d0592e3a506c4756c2302a9e5a50",
+                "operationId": "getRecommendationsHistory",
                 "responses": {
                     "200": {
                         "description": "Recommendations history",
@@ -766,7 +869,7 @@
                 ],
                 "summary": "Delete AI log (recommendation)",
                 "description": "Deletes an AI log (recommendation) for the authenticated user",
-                "operationId": "3aa0cdcc5deb5091449132dd29567767",
+                "operationId": "deleteAiLog",
                 "parameters": [
                     {
                         "name": "id",
@@ -817,7 +920,7 @@
                 ],
                 "summary": "Re-run AI recommendation",
                 "description": "Re-generates recommendations based on existing AiLog",
-                "operationId": "8bfb996ea619b110833c09ac750b4ed6",
+                "operationId": "reRunRecommendation",
                 "parameters": [
                     {
                         "name": "id",
@@ -862,7 +965,7 @@
                 ],
                 "summary": "Search anime in Shikimori",
                 "description": "Searches anime in Shikimori API",
-                "operationId": "f41f95dc8194f7a2af1cc48b3012bdf8",
+                "operationId": "searchShikimoriAnime",
                 "parameters": [
                     {
                         "name": "query",
@@ -898,7 +1001,7 @@
                 ],
                 "summary": "Get anime by ID from Shikimori",
                 "description": "Gets full anime info from Shikimori API",
-                "operationId": "04b1c5916dfb04a0673bab648a051123",
+                "operationId": "getShikimoriAnimeById",
                 "parameters": [
                     {
                         "name": "id",
@@ -1224,6 +1327,11 @@
                     "text": {
                         "type": "string",
                         "example": "The fight scene was epic!",
+                        "nullable": true
+                    },
+                    "ai_response": {
+                        "type": "string",
+                        "example": "Cool!",
                         "nullable": true
                     },
                     "created_at": {

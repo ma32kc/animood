@@ -21,15 +21,16 @@ Route::middleware('auth:sanctum')->get('/profile/summary', [ProfileController::c
 Route::middleware('auth:sanctum')->get('/profile/emotions-stats', [ProfileController::class, 'emotionsStats']);
 Route::middleware('auth:sanctum')->get('/profile/top-anime', [ProfileController::class, 'topAnime']);
 Route::middleware('auth:sanctum')->get('/recommendations/history', [RecommendationsController::class, 'history']);
-Route::middleware('auth:sanctum')->post('/episode-logs/{id}/analyze', [\App\Http\Controllers\EpisodeLogController::class, 'analyze']);
+Route::middleware('auth:sanctum')->post('/recommendations/generate', [RecommendationsController::class, 'generate']);
 Route::middleware('auth:sanctum')->delete('/ai-logs/{id}', [\App\Http\Controllers\RecommendationsController::class, 'destroy']);
 Route::middleware('auth:sanctum')->post('/recommendations/re-run/{id}', [\App\Http\Controllers\RecommendationsController::class, 'reRun']);
+Route::middleware('auth:sanctum')->post('/episode-logs/{episodeLog}/analyze', [EpisodeLogController::class, 'analyze']);
 
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('anime', AnimeController::class)->only(['index', 'show']);
     Route::post('/anime/import', [AnimeController::class, 'import']);
-    Route::apiResource('episode-log', EpisodeLogController::class);
+    Route::apiResource('episode-logs', EpisodeLogController::class);
 });
 
 Route::prefix('shikimori')->group(function () {

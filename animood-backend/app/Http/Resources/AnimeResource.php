@@ -31,6 +31,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class AnimeResource extends JsonResource
 {
+    public static $wrap = null;
+    
     /**
      * @param Request $request
      * @return array<string, mixed>
@@ -38,21 +40,21 @@ class AnimeResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id'           => $this->id,
+            'id' => $this->id,
             'shikimori_id' => $this->shikimori_id,
-            'title'        => $this->title,
-            'title_en'     => $this->title_en,
-            'title_jp'     => $this->title_jp,
-            'title_ru'     => $this->title_ru,
-            'description'  => $this->description,
-            'image'        => $this->image,
-            'episodes'     => $this->episodes,
-            'aired_on'     => $this->aired_on,
-            'status'       => $this->status,
-            'rating'       => $this->rating,
-            'score'        => $this->score,
-            'created_at'   => $this->created_at,
-            'updated_at'   => $this->updated_at,
+            'title' => $this->title,
+            'title_en' => $this->title_en,
+            'title_jp' => $this->title_jp,
+            'title_ru' => $this->title_ru,
+            'description' => $this->description,
+            'image' => $this->image,
+            'episodes' => $this->episodes,
+            'aired_on' => $this->aired_on,
+            'status' => $this->status,
+            'rating' => $this->rating,
+            'score' => $this->score,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
         ];
     }
 }

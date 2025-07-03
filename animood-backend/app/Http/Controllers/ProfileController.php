@@ -9,6 +9,7 @@ use App\Http\Resources\EmotionsStatsResponseResource;
 use App\Models\Anime;
 use App\Models\EpisodeLog;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use OpenAI\Laravel\Facades\OpenAI;
 
@@ -23,6 +24,7 @@ class ProfileController extends Controller
     /**
      * @OA\Get(
      *     path="/api/profile/summary",
+     *     operationId="getProfileSummary",
      *     summary="Get anime personality summary",
      *     description="Returns an AI-generated personality summary based on user mood logs",
      *     tags={"Profile"},
@@ -38,17 +40,18 @@ class ProfileController extends Controller
     {
         $userId = Auth::id();
 
-        $moods = DB::table('episode_logs')
-            ->select('mood', DB::raw('COUNT(*) as count'))
-            ->where('user_id', $userId)
-            ->groupBy('mood')
-            ->orderByDesc('count')
-            ->get();
+        $cached = Cache::remember("profile_summary_{$userId}", now()->addHours(12), function () use ($userId) {
+            $moods = DB::table('episode_logs')
+                ->select('mood', DB::raw('COUNT(*) as count'))
+                ->where('user_id', $userId)
+                ->groupBy('mood')
+                ->orderByDesc('count')
+                ->get();
 
-        $moodSummary = $moods->map(fn ($m) => "{$m->mood}: {$m->count}")->implode(', ');
+            $moodSummary = $moods->map(fn ($m) => "{$m->mood}: {$m->count}")->implode(', ');
 
-        $prompt = <<<PROMPT
-Ты — психолог-анимешник. 
+            $prompt = <<<PROMPT
+Ты — психолог-анимешник.
 
 Вот как распределились эмоции пользователя по его логам:
 
@@ -59,27 +62,34 @@ class ProfileController extends Controller
 Не добавляй лишних пояснений — только фраза профиля.
 PROMPT;
 
-        $response = OpenAI::chat()->create([
-            'model' => 'gpt-4o',
-            'messages' => [
-                ['role' => 'system', 'content' => 'Ты помощник по анализу аниме профиля.'],
-                ['role' => 'user', 'content' => $prompt],
-            ],
-            'temperature' => 0.7,
-            'max_tokens' => 200,
-        ]);
+            $response = OpenAI::chat()->create([
+                'model' => 'o4-mini',
+                'messages' => [
+                    ['role' => 'system', 'content' => 'Ты помощник по анализу аниме профиля.'],
+                    ['role' => 'user', 'content' => $prompt],
+                ],
+                'temperature' => 0.7,
+                'max_tokens' => 200,
+            ]);
 
-        $summary = $response->choices[0]->message->content ?? '';
+            $summary = $response->choices[0]->message->content ?? '';
+
+            return [
+                'summary' => $summary,
+                'moods' => $moods,
+            ];
+        });
 
         return new ProfileSummaryResource([
-            'summary' => $summary,
-            'mood_stats' => $moods,
+            'summary' => $cached['summary'],
+            'mood_stats' => $cached['moods'],
         ]);
     }
 
     /**
      * @OA\Get(
      *     path="/api/profile/emotions-stats",
+     *     operationId="getEmotionsStats",
      *     summary="Get emotions statistics",
      *     description="Returns statistics of user emotions",
      *     tags={"Profile"},
@@ -111,7 +121,7 @@ PROMPT;
             ->get();
 
         $data = $moods->map(function ($mood) use ($total) {
-            return [
+            return (object) [
                 'mood' => $mood->mood,
                 'count' => $mood->count,
                 'percentage' => round(($mood->count / $total) * 100, 1),
@@ -127,6 +137,7 @@ PROMPT;
     /**
      * @OA\Get(
      *     path="/api/profile/top-anime",
+     *     operationId="getTopAnimeByMood",
      *     summary="Get top anime by mood",
      *     description="Returns top anime for each mood based on user episode logs",
      *     tags={"Profile"},
@@ -158,42 +169,42 @@ PROMPT;
     {
         $userId = Auth::id();
 
-        // Получаем moods
-        $moods = DB::table('episode_logs')
-            ->where('user_id', $userId)
-            ->select('mood')
-            ->groupBy('mood')
-            ->pluck('mood');
-
-        $result = [];
-
-        foreach ($moods as $mood) {
-            // Для каждого mood → топ 3 anime_id
-            $topAnimeIds = DB::table('episode_logs')
+        $result = Cache::remember("top_anime_by_mood_{$userId}", now()->addHours(6), function () use ($userId) {
+            $moods = DB::table('episode_logs')
                 ->where('user_id', $userId)
-                ->where('mood', $mood)
-                ->select('anime_id', DB::raw('COUNT(*) as count'))
-                ->groupBy('anime_id')
-                ->orderByDesc('count')
-                ->limit(3)
-                ->pluck('anime_id');
+                ->select('mood')
+                ->groupBy('mood')
+                ->pluck('mood');
 
-            // Загружаем anime
-            $animes = Anime::whereIn('id', $topAnimeIds)->get()->map(function (Anime $anime) {
-                return [
-                    'id' => $anime->id,
-                    'title' => $anime->title,
-                    'image' => $anime->image,
+            $result = [];
+
+            foreach ($moods as $mood) {
+                $topAnimeIds = DB::table('episode_logs')
+                    ->where('user_id', $userId)
+                    ->where('mood', $mood)
+                    ->select('anime_id', DB::raw('COUNT(*) as count'))
+                    ->groupBy('anime_id')
+                    ->orderByDesc('count')
+                    ->limit(3)
+                    ->pluck('anime_id');
+
+                $animes = Anime::whereIn('id', $topAnimeIds)->get()->map(function (Anime $anime) {
+                    return [
+                        'id' => $anime->id,
+                        'title' => $anime->title,
+                        'image' => $anime->image,
+                    ];
+                });
+
+                $result[] = [
+                    'mood' => $mood,
+                    'anime' => $animes,
                 ];
-            });
+            }
 
-            $result[] = [
-                'mood' => $mood,
-                'anime' => $animes,
-            ];
-        }
+            return $result;
+        });
 
         return response()->json($result);
     }
-
 }

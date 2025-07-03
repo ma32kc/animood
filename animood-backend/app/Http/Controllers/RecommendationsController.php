@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\Recommendations\GenerateRecommendationRequest;
 use App\Http\Resources\AiLogResource;
+use App\Http\Resources\AiLogResourceCollection;
 use App\Http\Resources\RecommendationResponseResource;
 use App\Models\AiLog;
 use App\Models\Anime;
@@ -23,6 +24,7 @@ class RecommendationsController extends Controller
     /**
      * @OA\Post(
      *     path="/api/recommendations/generate",
+     *     operationId="generateRecommendations",
      *     summary="Generate anime recommendations based on mood and feedback",
      *     description="Returns a list of 3 anime recommendations based on user's mood and feedback for an anime",
      *     tags={"Recommendations"},
@@ -65,7 +67,7 @@ class RecommendationsController extends Controller
 PROMPT;
 
         $response = OpenAI::chat()->create([
-            'model' => 'gpt-4o',
+            'model' => 'o4-mini',
             'messages' => [
                 ['role' => 'system', 'content' => 'Ты помощник по рекомендациям аниме.'],
                 ['role' => 'user', 'content' => $prompt],
@@ -102,6 +104,7 @@ PROMPT;
     /**
      * @OA\Get(
      *     path="/api/recommendations/history",
+     *     operationId="getRecommendationsHistory",
      *     summary="Get recommendations history",
      *     description="Returns history of AI recommendations for the user",
      *     tags={"Recommendations"},
@@ -123,12 +126,13 @@ PROMPT;
             ->orderByDesc('created_at')
             ->get();
 
-        return AiLogResource::collection($aiLogs);
+        return new AiLogResourceCollection($aiLogs);
     }
 
     /**
      * @OA\Delete(
      *     path="/api/ai-logs/{id}",
+     *     operationId="deleteAiLog",
      *     summary="Delete AI log (recommendation)",
      *     description="Deletes an AI log (recommendation) for the authenticated user",
      *     tags={"Recommendations"},
@@ -174,6 +178,7 @@ PROMPT;
     /**
      * @OA\Post(
      *     path="/api/recommendations/re-run/{id}",
+     *     operationId="reRunRecommendation",
      *     summary="Re-run AI recommendation",
      *     description="Re-generates recommendations based on existing AiLog",
      *     tags={"Recommendations"},
@@ -229,7 +234,7 @@ PROMPT;
 PROMPT;
 
         $response = OpenAI::chat()->create([
-            'model' => 'gpt-4o',
+            'model' => 'o4-mini',
             'messages' => [
                 ['role' => 'system', 'content' => 'Ты помощник по рекомендациям аниме.'],
                 ['role' => 'user', 'content' => $prompt],

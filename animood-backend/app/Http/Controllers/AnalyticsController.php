@@ -19,6 +19,7 @@ class AnalyticsController extends Controller
     /**
      * @OA\Get(
      *     path="/api/analytics/mood-over-time",
+     *     operationId="getMoodOverTime",
      *     summary="Get mood over time",
      *     description="Returns mood count grouped by month for current user",
      *     tags={"Analytics"},

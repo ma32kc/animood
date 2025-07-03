@@ -19,7 +19,7 @@ class ShikimoriApiService
     {
         $response = Http::get("{$this->apiUrl}/animes", [
             'search' => $query,
-            'limit'  => $limit,
+            'limit' => $limit,
         ]);
 
         return $response->json();
@@ -31,4 +31,20 @@ class ShikimoriApiService
 
         return $response->json();
     }
+
+    public function getPopularAnimePage(int $page = 1): array
+    {
+        $response = Http::get("{$this->apiUrl}/animes", [
+            'order' => 'popularity',
+            'limit' => 50,
+            'page' => $page,
+        ]);
+
+        if (! $response->successful()) {
+            throw new \RuntimeException("Shikimori API error: {$response->status()} - {$response->body()}");
+        }
+
+        return $response->json();
+    }
+
 }

@@ -9,6 +9,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\AuthTokenResource;
 use App\Models\User;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 
@@ -23,8 +24,9 @@ class AuthController extends Controller
     /**
      * @OA\Post(
      *     path="/api/register",
+     *     operationId="registerUser",
      *     summary="Register new user",
-     *     description="Registers a new user and returns the user object",
+     *     description="Registers a new user and returns the user object with token",
      *     tags={"Authentication"},
      *     @OA\RequestBody(
      *         required=true,
@@ -33,7 +35,12 @@ class AuthController extends Controller
      *     @OA\Response(
      *         response=200,
      *         description="User created",
-     *         @OA\JsonContent(ref="#/components/schemas/UserResource")
+     *         @OA\JsonContent(
+     *             type="object",
+     *             required={"token", "user"},
+     *             @OA\Property(property="token", type="string", example="eyJ0eXAiOiJKV1QiLCJhbGci..."),
+     *             @OA\Property(property="user", ref="#/components/schemas/UserResource")
+     *         )
      *     ),
      *     @OA\Response(
      *         response=422,
@@ -41,7 +48,7 @@ class AuthController extends Controller
      *     )
      * )
      */
-    public function register(RegisterRequest $request): UserResource
+    public function register(RegisterRequest $request): JsonResponse
     {
         $user = User::create([
             'name' => $request->string('name'),
@@ -49,12 +56,18 @@ class AuthController extends Controller
             'password' => Hash::make($request->string('password')),
         ]);
 
-        return new UserResource($user);
+        $token = $user->createToken('animood-token')->plainTextToken;
+
+        return response()->json([
+            'token' => $token,
+            'user' => new UserResource($user),
+        ]);
     }
 
     /**
      * @OA\Post(
      *     path="/api/login",
+     *     operationId="loginUser",
      *     summary="Login user",
      *     description="Authenticates a user and returns an access token",
      *     tags={"Authentication"},
@@ -77,7 +90,7 @@ class AuthController extends Controller
      *     )
      * )
      */
-    public function login(LoginRequest $request): AuthTokenResource|\Illuminate\Http\JsonResponse
+    public function login(LoginRequest $request): AuthTokenResource|JsonResponse
     {
         $user = User::where('email', $request->string('email'))->first();
 
@@ -87,12 +100,13 @@ class AuthController extends Controller
 
         $token = $user->createToken('animood-token')->plainTextToken;
 
-        return new AuthTokenResource((object)['token' => $token]);
+        return new AuthTokenResource((object) ['token' => $token]);
     }
 
     /**
      * @OA\Post(
      *     path="/api/logout",
+     *     operationId="logoutUser",
      *     summary="Logout user",
      *     description="Revokes the current user's access token",
      *     tags={"Authentication"},
@@ -106,7 +120,7 @@ class AuthController extends Controller
      *     )
      * )
      */
-    public function logout(Request $request): \Illuminate\Http\JsonResponse
+    public function logout(Request $request): JsonResponse
     {
         $request->user()->currentAccessToken()->delete();
 
@@ -116,6 +130,7 @@ class AuthController extends Controller
     /**
      * @OA\Get(
      *     path="/api/me",
+     *     operationId="getCurrentUser",
      *     summary="Get current user",
      *     description="Returns the authenticated user object",
      *     tags={"Authentication"},

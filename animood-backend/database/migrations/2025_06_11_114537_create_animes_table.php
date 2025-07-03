@@ -10,7 +10,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('animes', function (Blueprint $table) {
+        Schema::create('anime', function (Blueprint $table) {
             $table->id();
 
             $table->unsignedBigInteger('shikimori_id')->unique();
@@ -37,6 +37,6 @@ return new class extends Migration
 
     public function down(): void
     {
-        Schema::dropIfExists('animes');
+        Schema::dropIfExists('anime');
     }
 };

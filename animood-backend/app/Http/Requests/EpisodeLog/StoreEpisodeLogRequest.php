@@ -27,7 +27,7 @@ class StoreEpisodeLogRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'anime_id'       => ['required', 'exists:animes,id'],
+            'anime_id'       => ['required', 'exists:anime,id'],
             'episode_number' => ['required', 'integer', 'min:1'],
             'mood'           => ['required', 'string'],
             'text'           => ['nullable', 'string'],

@@ -17,11 +17,14 @@ use Illuminate\Http\Resources\Json\JsonResource;
  *     @OA\Property(property="episode_number", type="integer", example=5),
  *     @OA\Property(property="mood", type="string", example="Excited"),
  *     @OA\Property(property="text", type="string", example="The fight scene was epic!", nullable=true),
+ *     @OA\Property(property="ai_response", type="string", example="Cool!", nullable=true),
  *     @OA\Property(property="created_at", type="string", format="date-time", example="2025-06-11T18:00:00")
  * )
  */
 class EpisodeLogResource extends JsonResource
 {
+    public static $wrap = null;
+
     /**
      * @param Request $request
      * @return array<string, mixed>
@@ -29,12 +32,13 @@ class EpisodeLogResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id'             => $this->id,
-            'anime'          => new AnimeResource($this->anime),
+            'id' => $this->id,
+            'anime' => new AnimeResource($this->anime),
             'episode_number' => $this->episode_number,
-            'mood'           => $this->mood,
-            'text'           => $this->text,
-            'created_at'     => $this->created_at->toDateTimeString(),
+            'mood' => $this->mood,
+            'text' => $this->text,
+            'ai_response' => $this->ai_response,
+            'created_at' => $this->created_at->toDateTimeString(),
         ];
     }
 }

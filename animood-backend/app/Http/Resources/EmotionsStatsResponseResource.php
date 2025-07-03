@@ -22,6 +22,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
  */
 class EmotionsStatsResponseResource extends JsonResource
 {
+    public static $wrap = null;
+    
     /**
      * @param Request $request
      * @return array<string, mixed>

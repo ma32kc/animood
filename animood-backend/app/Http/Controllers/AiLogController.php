@@ -19,6 +19,7 @@ class AiLogController extends Controller
     /**
      * @OA\Get(
      *     path="/api/ai-logs",
+     *     operationId="getAiLogs",
      *     summary="Get AI logs of current user",
      *     description="Returns a list of AI logs for the authenticated user",
      *     tags={"AI Logs"},

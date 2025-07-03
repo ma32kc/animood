@@ -22,6 +22,7 @@ class ShikimoriController extends Controller
     /**
      * @OA\Get(
      *     path="/api/shikimori/search",
+     *     operationId="searchShikimoriAnime",
      *     summary="Search anime in Shikimori",
      *     description="Searches anime in Shikimori API",
      *     tags={"Shikimori"},
@@ -51,6 +52,7 @@ class ShikimoriController extends Controller
     /**
      * @OA\Get(
      *     path="/api/shikimori/anime/{id}",
+     *     operationId="getShikimoriAnimeById",
      *     summary="Get anime by ID from Shikimori",
      *     description="Gets full anime info from Shikimori API",
      *     tags={"Shikimori"},
