@@ -101,7 +101,8 @@
         "status_ongoing": "В процессе",
         "status_released": "Выпущено",
         "order_popularity": "Популярность",
-        "order_aired_on": "Дата выхода"
+        "order_aired_on": "Дата выхода",
+        "watch": "Открыть"
     },
     "pagination": {
         "previous": "Назад",
@@ -149,7 +150,7 @@
     },
     "nav": {
         "anime": "Аниме",
-        "logs": "Логи",
+        "logs": "Дневник",
         "analytics": "Аналитика",
         "recommendations": "Рекомендации",
         "profile": "Профиль"

@@ -82,7 +82,8 @@
         "status_ongoing": "Ongoing",
         "status_released": "Released",
         "order_popularity": "Popularity",
-        "order_aired_on": "Aired Date"
+        "order_aired_on": "Aired Date",
+        "watch": "Open"
     },
     "pagination": {
         "previous": "Previous",

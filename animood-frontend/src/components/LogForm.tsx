@@ -1,5 +1,5 @@
 import { AnimeService, type AnimeResource } from '../api';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,12 +9,13 @@ import { useTranslation } from 'react-i18next';
 interface LogFormProps {
   onSubmit: (data: { animeId: number; episodeNumber: number; mood: string; text: string }) => void;
   isSubmitting: boolean;
+  defaultAnimeId?: number;
 }
 
-export default function LogForm({ onSubmit, isSubmitting }: LogFormProps) {
+export default function LogForm({ onSubmit, isSubmitting, defaultAnimeId }: LogFormProps) {
   const { t } = useTranslation();
 
-  const [animeId, setAnimeId] = useState<number | undefined>();
+  const [animeId, setAnimeId] = useState<number | undefined>(defaultAnimeId);
   const [selectedAnime, setSelectedAnime] = useState<AnimeResource | undefined>();
   const [isAnimeLoading, setIsAnimeLoading] = useState(false);
   const [episodeNumber, setEpisodeNumber] = useState<number>(1);
@@ -30,6 +31,15 @@ export default function LogForm({ onSubmit, isSubmitting }: LogFormProps) {
     { key: 'nostalgic', emoji: '📼' },
     { key: 'inspired', emoji: '✨' },
   ];
+
+  useEffect(() => {
+    if (defaultAnimeId) {
+      setIsAnimeLoading(true);
+      AnimeService.getAnimeDetails(defaultAnimeId)
+        .then((anime) => setSelectedAnime(anime))
+        .finally(() => setIsAnimeLoading(false));
+    }
+  }, [defaultAnimeId]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();

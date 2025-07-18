@@ -7,7 +7,7 @@ import './lib/i18n';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { setupApiAuthToken } from './api/setupApi.ts';
 
-setupApiAuthToken();  // ← вызываем настройку перед рендером
+setupApiAuthToken();
 
 const queryClient = new QueryClient();
 

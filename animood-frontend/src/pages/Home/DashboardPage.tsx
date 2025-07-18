@@ -6,6 +6,7 @@ import { EpisodeLogsService, AuthenticationService, ProfileService } from '@/api
 import { toast } from 'sonner';
 import { motion } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
+import AnimeGrid from '@/components/AnimeGrid';
 
 export default function DashboardPage() {
     const { t } = useTranslation();
@@ -61,10 +62,10 @@ export default function DashboardPage() {
                 transition={{ duration: 0.5, ease: 'easeOut', delay: 0.1 }}
             >
                 <Link to="/logs">
-                    <Button size="sm" className="text-white">➕ {t('dashboard.add_log')}</Button>
+                    <Button size="sm" className="text-white log-form">➕ {t('dashboard.add_log')}</Button>
                 </Link>
                 <Link to="/anime">
-                    <Button size="sm" variant="secondary" className="text-white hover:text-neutral-200">{t('dashboard.library')}</Button>
+                    <Button size="sm" variant="secondary" className="text-white hover:text-neutral-200 anime-select">{t('dashboard.library')}</Button>
                 </Link>
                 <Link to="/analytics">
                     <Button size="sm" variant="outline" className="text-white hover:text-neutral-200">{t('dashboard.analytics')}</Button>
@@ -77,7 +78,7 @@ export default function DashboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: 'easeOut', delay: 0.2 }}
             >
-                <Card className="bg-gradient-to-br from-purple-600/20 to-indigo-600/10 backdrop-blur-md border border-white/10 rounded-xl mb-6">
+                <Card className="top-emotions-box bg-gradient-to-br from-purple-600/20 to-indigo-600/10 backdrop-blur-md border border-white/10 rounded-xl mb-6">
                     <CardContent className="p-6">
                         <h2 className="text-xl font-bold text-white mb-4">{t('dashboard.top_emotions')}</h2>
                         {loadingSummary ? (
@@ -111,7 +112,7 @@ export default function DashboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: 'easeOut', delay: 0.3 }}
             >
-                <Card className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md border border-white/10 rounded-xl mb-6">
+                <Card className="recommendation-box bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md border border-white/10 rounded-xl mb-6">
                     <CardContent className="p-6">
                         <h2 className="text-xl font-bold text-white mb-4">{t('dashboard.recommended_anime')}</h2>
                         {loadingMoodRecs ? (
@@ -121,19 +122,7 @@ export default function DashboardPage() {
                                 <div key={entry.mood}>
                                     <h3 className="text-lg font-semibold capitalize mb-2">{t(`logs.moods.${entry.mood}`)}</h3>
                                     <div className="flex gap-4 overflow-x-auto">
-                                        {entry.anime.slice(0, 3).map((anime) => (
-                                            <Link to={`/anime/${anime.id}`} key={anime.id}>
-                                                <div className="relative w-28 h-40 rounded-lg overflow-hidden bg-white/10 border border-white/10 hover:scale-105 transition">
-                                                    <img
-                                                        src={anime.image}
-                                                        alt={anime.title}
-                                                        className="absolute inset-0 w-full h-full object-cover"
-                                                    />
-                                                    <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent"></div>
-                                                    <div className="absolute bottom-0 p-1 text-xs text-white truncate">{anime.title}</div>
-                                                </div>
-                                            </Link>
-                                        ))}
+                                        <AnimeGrid animeList={entry.anime ?? []} />
                                     </div>
                                 </div>
                             ))
@@ -150,7 +139,7 @@ export default function DashboardPage() {
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.5, ease: 'easeOut', delay: 0.4 }}
             >
-                <Card className="bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md border border-white/10 rounded-xl">
+                <Card className="recent-logs-box bg-gradient-to-br from-white/10 to-white/5 backdrop-blur-md border border-white/10 rounded-xl">
                     <CardContent className="p-6 space-y-6">
                         <h2 className="text-xl font-bold text-white">{t('dashboard.recent_logs')}</h2>
                         {loadingLogs ? (

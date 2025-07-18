@@ -2,16 +2,24 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import PageHeader from '@/components/PageHeader';
 import { useMemo } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
-import { EpisodeLogsService, RecommendationsService, type StoreEpisodeLogRequest } from '../api';
+import {
+  EpisodeLogsService,
+  RecommendationsService,
+  type StoreEpisodeLogRequest,
+} from '../api';
 import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import LogForm from '@/components/LogForm';
 import GroupedLogs from '@/components/GroupedLogs';
+import { useSearchParams } from 'react-router-dom';
 
 export default function LogsPage() {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
+  const [searchParams] = useSearchParams();
+
+  const defaultAnimeId = searchParams.get('anime_id');
 
   const { data: logs, isLoading: isLoadingLogs } = useQuery({
     queryKey: ['episodeLogs'],
@@ -19,7 +27,8 @@ export default function LogsPage() {
   });
 
   const createLogMutation = useMutation({
-    mutationFn: (data: StoreEpisodeLogRequest) => EpisodeLogsService.createEpisodeLog(data),
+    mutationFn: (data: StoreEpisodeLogRequest) =>
+      EpisodeLogsService.createEpisodeLog(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['episodeLogs'] });
       toast.success(t('logs.toast_saved'));
@@ -35,7 +44,8 @@ export default function LogsPage() {
   });
 
   const generateRecommendationsMutation = useMutation({
-    mutationFn: (id: number) => RecommendationsService.generateRecommendations(id),
+    mutationFn: (id: number) =>
+      RecommendationsService.generateRecommendations(id),
     onSuccess: (data) => {
       toast.success(t('logs.toast_recommendations_generated'));
       console.log('Generated recommendations:', data.recommendations);
@@ -70,13 +80,25 @@ export default function LogsPage() {
     <div>
       <PageHeader title={t('logs.title')} description={t('logs.description')} />
 
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 20 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
         <Card className="mb-8 backdrop-blur-md bg-white/5 border border-white/10 text-white">
           <CardContent className="p-6 space-y-4">
             <h2 className="text-xl font-semibold mb-2">{t('logs.add')}</h2>
             <LogForm
+              defaultAnimeId={
+                defaultAnimeId ? Number(defaultAnimeId) : undefined
+              }
               onSubmit={({ animeId, episodeNumber, mood, text }) =>
-                createLogMutation.mutate({ anime_id: animeId, episode_number: episodeNumber, mood, text })
+                createLogMutation.mutate({
+                  anime_id: animeId,
+                  episode_number: episodeNumber,
+                  mood,
+                  text,
+                })
               }
               isSubmitting={createLogMutation.isPending}
             />
@@ -84,7 +106,11 @@ export default function LogsPage() {
         </Card>
       </motion.div>
 
-      <motion.div initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.2 }}>
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8, delay: 0.2 }}
+      >
         <Card className="backdrop-blur-md bg-white/5 border border-white/10 text-white">
           <CardContent className="p-6 space-y-8">
             <h2 className="text-xl font-semibold">{t('logs.your_logs')}</h2>
@@ -98,7 +124,9 @@ export default function LogsPage() {
                 groupedLogs={groupedLogs}
                 moods={moods}
                 onAnalyze={(id) => analyzeLogMutation.mutate(id)}
-                onGenerateRecommendations={(id) => generateRecommendationsMutation.mutate(id)}
+                onGenerateRecommendations={(id) =>
+                  generateRecommendationsMutation.mutate(id)
+                }
                 isAnalyzing={analyzeLogMutation.isPending}
                 isGenerating={generateRecommendationsMutation.isPending}
               />

@@ -36,7 +36,7 @@ export default function AnimeDetailPage() {
         style={{ backgroundImage: `url(${anime.image})` }}
       />
 
-      <div className="max-w-6xl mx-auto px-4 relative z-10">
+      <div className="max-w-6xl mx-auto px-4 relative z-10 mt-5">
         <motion.div
           initial={{ opacity: 0, y: 30 }}
           animate={{ opacity: 1, y: 0 }}

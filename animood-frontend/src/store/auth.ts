@@ -1,24 +1,32 @@
+// stores/useAuthStore.ts (или общий store)
 import { create } from 'zustand';
 
 interface AuthState {
   token: string | null;
   setToken: (token: string | null) => void;
+  isOnboardingPending: boolean;
+  setOnboardingPending: (value: boolean) => void;
 }
 
 export const useAuthStore = create<AuthState>((set) => ({
   token: localStorage.getItem('auth_token'),
-  setToken: (token) => {
-    console.log('setToken called:', token); // 👈 лог
+  isOnboardingPending: localStorage.getItem('onboarding_pending') === 'true',
 
+  setToken: (token) => {
     if (token) {
       localStorage.setItem('auth_token', token);
-      console.log('auth_token set in localStorage:', token); // 👈 лог
     } else {
       localStorage.removeItem('auth_token');
-      console.log('auth_token removed from localStorage'); // 👈 лог
     }
-
     set({ token });
-    console.log('Zustand store updated:', token); // 👈 лог
+  },
+
+  setOnboardingPending: (value) => {
+    if (value) {
+      localStorage.setItem('onboarding_pending', 'true');
+    } else {
+      localStorage.removeItem('onboarding_pending');
+    }
+    set({ isOnboardingPending: value });
   },
 }));

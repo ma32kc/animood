@@ -21,6 +21,7 @@ export default function RegisterPage() {
   }>({});
   const [loading, setLoading] = useState(false);
   const setToken = useAuthStore((state) => state.setToken);
+  const setOnboardingPending = useAuthStore((state) => state.setOnboardingPending);
   const navigate = useNavigate();
 
   const validate = () => {
@@ -43,7 +44,8 @@ export default function RegisterPage() {
       const res = await AuthenticationService.registerUser({ name, email, password });
       setToken(res.token);
       toast.success(t('register.toast_success'));
-      navigate('/anime');
+      setOnboardingPending(true);
+      navigate('/dashboard');
     } catch (err: any) {
       const message = err?.response?.data?.message || t('register.toast_failed');
       setErrors({ general: message });
@@ -72,9 +74,8 @@ export default function RegisterPage() {
               placeholder={t('register.name_placeholder')}
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${
-                errors.name ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
-              } disabled:opacity-50`}
+              className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${errors.name ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
+                } disabled:opacity-50`}
             />
             {errors.name && <p className="text-red-400 text-sm mt-1">{errors.name}</p>}
           </div>
@@ -86,9 +87,8 @@ export default function RegisterPage() {
               placeholder={t('register.email_placeholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${
-                errors.email ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
-              } disabled:opacity-50`}
+              className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${errors.email ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
+                } disabled:opacity-50`}
             />
             {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
           </div>
@@ -100,9 +100,8 @@ export default function RegisterPage() {
               placeholder={t('register.password_placeholder')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${
-                errors.password ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
-              } disabled:opacity-50`}
+              className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${errors.password ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
+                } disabled:opacity-50`}
             />
             {errors.password && <p className="text-red-400 text-sm mt-1">{errors.password}</p>}
           </div>

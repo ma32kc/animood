@@ -1,7 +1,14 @@
+import { GlobalTourTrigger } from "./components/GlobalTourTrigger";
+import { OnboardingTourProvider } from "./components/OnboardingTour";
 import AppRouter from "./router";
 
 function App() {
-  return <AppRouter />;
+  return (
+    <OnboardingTourProvider>
+      <GlobalTourTrigger />
+      <AppRouter />
+    </OnboardingTourProvider>
+  );
 }
 
 export default App;
