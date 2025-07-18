@@ -9,6 +9,7 @@ use App\Http\Requests\Auth\RegisterRequest;
 use App\Http\Resources\UserResource;
 use App\Http\Resources\AuthTokenResource;
 use App\Models\User;
+use App\Services\SubscriptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -48,13 +49,15 @@ class AuthController extends Controller
      *     )
      * )
      */
-    public function register(RegisterRequest $request): JsonResponse
+    public function register(RegisterRequest $request, SubscriptionService $subscriptionService): JsonResponse
     {
         $user = User::create([
             'name' => $request->string('name'),
             'email' => $request->string('email'),
             'password' => Hash::make($request->string('password')),
         ]);
+
+        $subscriptionService->assignSubscriptionByCode($user, 'free');
 
         $token = $user->createToken('animood-token')->plainTextToken;
 
