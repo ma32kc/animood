@@ -2,6 +2,7 @@
 /* istanbul ignore file */
 /* tslint:disable */
 /* eslint-disable */
+import type { AnimeResource } from '../models/AnimeResource';
 import type { EmotionsStatsResponseResource } from '../models/EmotionsStatsResponseResource';
 import type { ProfileSummaryResource } from '../models/ProfileSummaryResource';
 import type { CancelablePromise } from '../core/CancelablePromise';
@@ -40,11 +41,7 @@ export class ProfileService {
      */
     public static getTopAnimeByMood(): CancelablePromise<Array<{
         mood?: string;
-        anime?: Array<{
-            id?: number;
-            title?: string;
-            image?: string;
-        }>;
+        anime?: Array<AnimeResource>;
     }>> {
         return __request(OpenAPI, {
             method: 'GET',

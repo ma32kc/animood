@@ -1,69 +1,49 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
+import { toast } from 'sonner';
+
 import PageHeader from '@/components/PageHeader';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import RecommendationsList from '@/components/RecommendationsList';
 import { RecommendationsService } from '../api';
+import type { AiLogResource } from '../api/models/AiLogResource';
 
 export default function RecommendationsPage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
-  const { data: recommendations, isLoading } = useQuery({
+  const { data: recommendations, isLoading } = useQuery<AiLogResource[]>({
     queryKey: ['recommendations'],
     queryFn: () => RecommendationsService.getRecommendationsHistory(),
   });
 
-  const generateRecommendation = useMutation({
-    mutationFn: () => RecommendationsService.generateRecommendations(),
+  const deleteRecommendation = useMutation({
+    mutationFn: (id: number) => RecommendationsService.deleteAiLog(id),
     onSuccess: () => {
+      toast.success(t('recommendations.deleteSuccess'));
       queryClient.invalidateQueries({ queryKey: ['recommendations'] });
+    },
+    onError: () => {
+      toast.error(t('recommendations.deleteError'));
     },
   });
 
   return (
     <div>
       <PageHeader
-        title="Recommendations"
-        description="Personalized anime recommendations based on your emotions"
+        title={t('recommendations.pageTitle')}
+        description={t('recommendations.pageDescription')}
       />
 
-      <div className="mb-6">
-        <Button
-          onClick={() => generateRecommendation.mutate()}
-          disabled={generateRecommendation.isPending}
-        >
-          {generateRecommendation.isPending ? 'Generating...' : 'Generate Recommendation'}
-        </Button>
-      </div>
-
       {isLoading ? (
-        <p>Loading recommendations...</p>
+        <p className="text-neutral-400">{t('recommendations.loading')}</p>
+      ) : recommendations?.length === 0 ? (
+        <p className="text-neutral-400">{t('recommendations.empty')}</p>
       ) : (
-        <div className="space-y-6">
-          {recommendations?.map((item) => (
-            <div key={item.id}>
-              <h2 className="text-lg font-semibold mb-2">
-                Based on your mood: <span className="capitalize">{item.mood}</span>
-              </h2>
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                {item.anime.map((anime) => (
-                  <Card
-                    key={anime.id}
-                    className="group relative rounded-xl overflow-hidden shadow-md bg-white border"
-                  >
-                    <img
-                      src={anime.image}
-                      alt={anime.title}
-                      className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
-                    />
-                    <CardContent className="p-2">
-                      <h4 className="text-sm font-semibold truncate">{anime.title}</h4>
-                    </CardContent>
-                  </Card>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
+        <RecommendationsList
+          recommendations={recommendations!}
+          onDelete={(id) => deleteRecommendation.mutate(id)}
+          isDeleting={deleteRecommendation.isPending}
+        />
       )}
     </div>
   );

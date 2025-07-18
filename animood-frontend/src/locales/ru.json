@@ -25,6 +25,10 @@
         "all_moods": "Все настроения",
         "reset_filters": "Сбросить фильтры",
         "no_logs_found": "Логи не найдены.",
+        "generate_recommendations": "Создать рекомендации",
+        "toast_recommendations_generated": "Рекомендации созданы!",
+        "toast_recommendations_failed": "Не удалось создать рекомендации",
+        "generating": "Генерация...",
         "moods": {
             "happy": "Счастливое",
             "sad": "Грустное",
@@ -34,6 +38,28 @@
             "nostalgic": "Ностальгическое",
             "inspired": "Вдохновлённое"
         }
+    },
+    "recommendations": {
+        "pageTitle": "Рекомендации",
+        "pageDescription": "Персональные рекомендации аниме на основе ваших логов",
+        "loading": "Загрузка рекомендаций...",
+        "empty": "Рекомендации не найдены.",
+        "basedOnMood": "На основе настроения:",
+        "deleting": "Удаление...",
+        "delete": "Удалить",
+        "originalInput": "Исходный отзыв:",
+        "generatedAt": "Сгенерировано:",
+        "deleteSuccess": "Рекомендация удалена",
+        "deleteError": "Не удалось удалить рекомендацию"
+    },
+    "profile": {
+        "pageTitle": "✨ Ваш аниме-профиль",
+        "pageDescription": "Анализ ваших настроений при просмотре аниме с помощью ИИ",
+        "aiSummaryTitle": "🧠 Личностный анализ от ИИ",
+        "regenerate": "Перегенерировать",
+        "loading": "Загрузка...",
+        "moodStats": "📊 Статистика настроений",
+        "topAnime": "🏆 Лучшее аниме по настроению"
     },
     "dashboard": {
         "welcome": "Добро пожаловать, {{name}}!",
@@ -63,6 +89,7 @@
         "loading": "Загружаем аниме...",
         "status": "Статус",
         "episodes": "Эпизоды",
+        "noDescription": "Описание отсутствует.",
         "aired_on": "Дата выхода",
         "rating": "Рейтинг",
         "score": "Оценка",
@@ -90,32 +117,35 @@
         "logged_out": "Вы вышли из аккаунта."
     },
     "register": {
-        "title": "Создайте аккаунт AniMood",
-        "name_placeholder": "Имя",
-        "email_placeholder": "Email",
+        "title": "Регистрация",
+        "name_placeholder": "Ваше имя",
+        "email_placeholder": "Ваш email",
         "password_placeholder": "Пароль",
         "register": "Зарегистрироваться",
+        "loading": "Регистрируем...",
         "already_account": "Уже есть аккаунт?",
         "login": "Войти",
-        "toast_success": "Аккаунт успешно создан!",
-        "toast_failed": "Ошибка регистрации",
-        "error_name_required": "Введите имя",
-        "error_email_required": "Введите email",
-        "error_email_invalid": "Введите корректный email",
-        "error_password_required": "Введите пароль"
+        "toast_success": "Вы успешно зарегистрировались!",
+        "toast_failed": "Ошибка при регистрации",
+        "error_name_required": "Имя обязательно",
+        "error_email_required": "Email обязателен",
+        "error_email_invalid": "Некорректный email",
+        "error_password_required": "Пароль обязателен"
     },
     "login": {
-        "title": "Добро пожаловать в AniMood",
-        "email_placeholder": "Email",
+        "title": "Вход в AniMood",
+        "email_placeholder": "Ваш email",
         "password_placeholder": "Пароль",
         "login": "Войти",
+        "loading": "Входим...",
         "no_account": "Нет аккаунта?",
-        "register": "Регистрация",
-        "toast_success": "Успешный вход!",
-        "toast_failed": "Ошибка входа",
-        "error_email_required": "Введите email",
-        "error_email_invalid": "Введите корректный email",
-        "error_password_required": "Введите пароль"
+        "register": "Зарегистрироваться",
+        "toast_success": "Вы успешно вошли!",
+        "toast_failed": "Ошибка при входе",
+        "error_email_required": "Email обязателен",
+        "error_email_invalid": "Некорректный email",
+        "error_password_required": "Пароль обязателен",
+        "error_invalid_credentials": "Неверный email или пароль"
     },
     "nav": {
         "anime": "Аниме",

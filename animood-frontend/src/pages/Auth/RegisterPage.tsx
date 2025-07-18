@@ -5,13 +5,21 @@ import { AuthenticationService } from '../../api';
 import { useTranslation } from 'react-i18next';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
+import GuestLayout from '@/components/GuestLayout';
 
 export default function RegisterPage() {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string }>({});
+  const [errors, setErrors] = useState<{
+    name?: string;
+    email?: string;
+    password?: string;
+    general?: string;
+  }>({});
+  const [loading, setLoading] = useState(false);
   const setToken = useAuthStore((state) => state.setToken);
   const navigate = useNavigate();
 
@@ -19,7 +27,8 @@ export default function RegisterPage() {
     const newErrors: typeof errors = {};
     if (!name.trim()) newErrors.name = t('register.error_name_required');
     if (!email.trim()) newErrors.email = t('register.error_email_required');
-    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) newErrors.email = t('register.error_email_invalid');
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      newErrors.email = t('register.error_email_invalid');
     if (!password) newErrors.password = t('register.error_password_required');
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -29,18 +38,23 @@ export default function RegisterPage() {
     e.preventDefault();
     if (!validate()) return;
 
+    setLoading(true);
     try {
       const res = await AuthenticationService.registerUser({ name, email, password });
       setToken(res.token);
       toast.success(t('register.toast_success'));
       navigate('/anime');
-    } catch (err) {
+    } catch (err: any) {
+      const message = err?.response?.data?.message || t('register.toast_failed');
+      setErrors({ general: message });
       toast.error(t('register.toast_failed'));
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
-    <div className="flex justify-center items-center min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-black px-4">
+    <GuestLayout>
       <motion.form
         onSubmit={handleRegister}
         initial={{ opacity: 0, y: 40 }}
@@ -54,12 +68,13 @@ export default function RegisterPage() {
           <div className="w-full">
             <input
               type="text"
+              disabled={loading}
               placeholder={t('register.name_placeholder')}
               value={name}
               onChange={(e) => setName(e.target.value)}
               className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${
                 errors.name ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
-              }`}
+              } disabled:opacity-50`}
             />
             {errors.name && <p className="text-red-400 text-sm mt-1">{errors.name}</p>}
           </div>
@@ -67,12 +82,13 @@ export default function RegisterPage() {
           <div className="w-full">
             <input
               type="email"
+              disabled={loading}
               placeholder={t('register.email_placeholder')}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${
                 errors.email ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
-              }`}
+              } disabled:opacity-50`}
             />
             {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
           </div>
@@ -80,21 +96,36 @@ export default function RegisterPage() {
           <div className="w-full">
             <input
               type="password"
+              disabled={loading}
               placeholder={t('register.password_placeholder')}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className={`w-full bg-white/10 border rounded px-4 py-3 placeholder-gray-400 text-white focus:outline-none focus:ring-2 ${
                 errors.password ? 'border-red-500 focus:ring-red-500' : 'border-white/20 focus:ring-white'
-              }`}
+              } disabled:opacity-50`}
             />
             {errors.password && <p className="text-red-400 text-sm mt-1">{errors.password}</p>}
           </div>
 
+          {errors.general && (
+            <div className="bg-red-500/10 border border-red-500 text-red-400 text-sm p-3 rounded text-center">
+              {errors.general}
+            </div>
+          )}
+
           <button
             type="submit"
-            className="w-full bg-white hover:bg-gray-200 transition-colors font-semibold py-3 rounded shadow-md"
+            disabled={loading}
+            className="w-full bg-white hover:bg-gray-200 transition-colors font-semibold py-3 rounded shadow-md flex justify-center items-center gap-2 disabled:opacity-70"
           >
-            {t('register.register')}
+            {loading ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin" />
+                {t('register.loading')}
+              </>
+            ) : (
+              t('register.register')
+            )}
           </button>
         </div>
 
@@ -108,6 +139,6 @@ export default function RegisterPage() {
           </Link>
         </div>
       </motion.form>
-    </div>
+    </GuestLayout>
   );
 }

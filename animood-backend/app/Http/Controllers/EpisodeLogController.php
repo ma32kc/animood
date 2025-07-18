@@ -233,8 +233,6 @@ PROMPT;
                 ['role' => 'system', 'content' => 'Ты помощник по эмоциональному анализу аниме отзывов.'],
                 ['role' => 'user', 'content' => $prompt],
             ],
-            'temperature' => 0.7,
-            'max_tokens' => 200,
         ]);
 
         $aiComment = $response->choices[0]->message->content ?? '';

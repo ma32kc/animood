@@ -153,12 +153,7 @@ PROMPT;
      *                 @OA\Property(
      *                     property="anime",
      *                     type="array",
-     *                     @OA\Items(
-     *                         type="object",
-     *                         @OA\Property(property="id", type="integer", example=1),
-     *                         @OA\Property(property="title", type="string", example="Naruto"),
-     *                         @OA\Property(property="image", type="string", example="https://shikimori.one/system/animes/original/20.jpg")
-     *                     )
+     *                     @OA\Items(ref="#/components/schemas/AnimeResource")
      *                 )
      *             )
      *         )
@@ -188,13 +183,7 @@ PROMPT;
                     ->limit(3)
                     ->pluck('anime_id');
 
-                $animes = Anime::whereIn('id', $topAnimeIds)->get()->map(function (Anime $anime) {
-                    return [
-                        'id' => $anime->id,
-                        'title' => $anime->title,
-                        'image' => $anime->image,
-                    ];
-                });
+                $animes = Anime::whereIn('id', $topAnimeIds)->get(); // TODO openapi переделать
 
                 $result[] = [
                     'mood' => $mood,

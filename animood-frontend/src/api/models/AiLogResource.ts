@@ -3,12 +3,15 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { AnimeResource } from './AnimeResource';
+import type { EpisodeLogResource } from './EpisodeLogResource';
 export type AiLogResource = {
     id: number;
-    anime: AnimeResource;
+    episode_log: EpisodeLogResource;
     mood: string;
     input_text: string;
-    ai_response: string;
+    recommendations: Array<(AnimeResource | {
+        title?: string;
+    })>;
     created_at: string;
 };
 

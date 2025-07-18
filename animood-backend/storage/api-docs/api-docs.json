@@ -760,21 +760,7 @@
                                             "anime": {
                                                 "type": "array",
                                                 "items": {
-                                                    "properties": {
-                                                        "id": {
-                                                            "type": "integer",
-                                                            "example": 1
-                                                        },
-                                                        "title": {
-                                                            "type": "string",
-                                                            "example": "Naruto"
-                                                        },
-                                                        "image": {
-                                                            "type": "string",
-                                                            "example": "https://shikimori.one/system/animes/original/20.jpg"
-                                                        }
-                                                    },
-                                                    "type": "object"
+                                                    "$ref": "#/components/schemas/AnimeResource"
                                                 }
                                             }
                                         },
@@ -792,7 +778,7 @@
                 ]
             }
         },
-        "/api/recommendations/generate": {
+        "/api/recommendations/generate/{id}": {
             "post": {
                 "tags": [
                     "Recommendations"
@@ -800,16 +786,18 @@
                 "summary": "Generate anime recommendations based on mood and feedback",
                 "description": "Returns a list of 3 anime recommendations based on user's mood and feedback for an anime",
                 "operationId": "generateRecommendations",
-                "requestBody": {
-                    "required": true,
-                    "content": {
-                        "application/json": {
-                            "schema": {
-                                "$ref": "#/components/schemas/GenerateRecommendationRequest"
-                            }
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "description": "EpisodeLog ID",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 1
                         }
                     }
-                },
+                ],
                 "responses": {
                     "200": {
                         "description": "Recommendations generated",
@@ -821,8 +809,11 @@
                             }
                         }
                     },
-                    "422": {
-                        "description": "Validation error"
+                    "403": {
+                        "description": "Forbidden"
+                    },
+                    "404": {
+                        "description": "EpisodeLog not found"
                     }
                 },
                 "security": [
@@ -904,51 +895,6 @@
                     },
                     "404": {
                         "description": "AI log not found"
-                    }
-                },
-                "security": [
-                    {
-                        "sanctum": []
-                    }
-                ]
-            }
-        },
-        "/api/recommendations/re-run/{id}": {
-            "post": {
-                "tags": [
-                    "Recommendations"
-                ],
-                "summary": "Re-run AI recommendation",
-                "description": "Re-generates recommendations based on existing AiLog",
-                "operationId": "reRunRecommendation",
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "description": "AiLog ID",
-                        "required": true,
-                        "schema": {
-                            "type": "integer",
-                            "example": 1
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "New recommendations",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "$ref": "#/components/schemas/RecommendationResponseResource"
-                                }
-                            }
-                        }
-                    },
-                    "403": {
-                        "description": "Forbidden"
-                    },
-                    "404": {
-                        "description": "AiLog not found"
                     }
                 },
                 "security": [
@@ -1139,10 +1085,10 @@
             "AiLogResource": {
                 "required": [
                     "id",
-                    "anime",
+                    "episode_log",
                     "mood",
                     "input_text",
-                    "ai_response",
+                    "recommendations",
                     "created_at"
                 ],
                 "properties": {
@@ -1150,20 +1096,34 @@
                         "type": "integer",
                         "example": 1
                     },
-                    "anime": {
-                        "$ref": "#/components/schemas/AnimeResource"
+                    "episode_log": {
+                        "$ref": "#/components/schemas/EpisodeLogResource"
                     },
                     "mood": {
                         "type": "string",
-                        "example": "Happy"
+                        "example": "happy"
                     },
                     "input_text": {
                         "type": "string",
                         "example": "This episode was amazing!"
                     },
-                    "ai_response": {
-                        "type": "string",
-                        "example": "I'm glad you enjoyed it! Here's a recommendation."
+                    "recommendations": {
+                        "type": "array",
+                        "items": {
+                            "oneOf": [
+                                {
+                                    "$ref": "#/components/schemas/AnimeResource"
+                                },
+                                {
+                                    "properties": {
+                                        "title": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            ]
+                        }
                     },
                     "created_at": {
                         "type": "string",

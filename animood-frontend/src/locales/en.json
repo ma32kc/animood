@@ -25,6 +25,10 @@
         "toast_saved": "Log saved",
         "toast_analyzed": "AI analysis complete",
         "toast_select_anime": "Select anime",
+        "generate_recommendations": "generate recommendations",
+        "toast_recommendations_generated": "Recommendations created!",
+        "toast_recommendations_failed": "Failed to create recommendations",
+        "generating": "Generating...",
         "moods": {
             "happy": "Happy",
             "sad": "Sad",
@@ -35,6 +39,28 @@
             "inspired": "Inspired"
         }
     },
+    "profile": {
+        "pageTitle": "✨ Your Anime Profile",
+        "pageDescription": "AI-powered analysis of your anime mood journey",
+        "aiSummaryTitle": "🧠 AI Personality Summary",
+        "regenerate": "Regenerate",
+        "loading": "Loading...",
+        "moodStats": "📊 Mood Stats",
+        "topAnime": "🏆 Top Anime by Mood"
+    },
+    "recommendations": {
+        "pageTitle": "Recommendations",
+        "pageDescription": "Personalized anime recommendations based on your episode logs",
+        "loading": "Loading recommendations...",
+        "empty": "No recommendations found.",
+        "basedOnMood": "Based on mood:",
+        "deleting": "Deleting...",
+        "delete": "Delete",
+        "originalInput": "Original feedback:",
+        "generatedAt": "Generated at:",
+        "deleteSuccess": "Recommendation deleted",
+        "deleteError": "Failed to delete recommendation"
+    },
     "anime": {
         "library_title": "🎥 Anime Library",
         "library_description": "Your personal anime collection — explore and feel the mood!",
@@ -44,6 +70,7 @@
         "loading": "Loading anime...",
         "status": "Status",
         "episodes": "Episodes",
+        "noDescription": "No description available.",
         "aired_on": "Aired on",
         "rating": "Rating",
         "score": "Score",
@@ -71,32 +98,35 @@
         "logged_out": "You have been logged out."
     },
     "register": {
-        "title": "Create your AniMood account",
-        "name_placeholder": "Name",
-        "email_placeholder": "Email",
+        "title": "Register",
+        "name_placeholder": "Your name",
+        "email_placeholder": "Your email",
         "password_placeholder": "Password",
         "register": "Register",
+        "loading": "Registering...",
         "already_account": "Already have an account?",
         "login": "Login",
-        "toast_success": "Account created successfully!",
+        "toast_success": "You have successfully registered!",
         "toast_failed": "Registration failed",
         "error_name_required": "Name is required",
         "error_email_required": "Email is required",
-        "error_email_invalid": "Enter a valid email",
+        "error_email_invalid": "Invalid email",
         "error_password_required": "Password is required"
     },
     "login": {
-        "title": "Welcome to AniMood",
-        "email_placeholder": "Email",
+        "title": "Login to AniMood",
+        "email_placeholder": "Your email",
         "password_placeholder": "Password",
         "login": "Login",
-        "no_account": "Don’t have an account?",
+        "loading": "Logging in...",
+        "no_account": "Don't have an account?",
         "register": "Register",
-        "toast_success": "Login successful!",
+        "toast_success": "You have successfully logged in!",
         "toast_failed": "Login failed",
         "error_email_required": "Email is required",
-        "error_email_invalid": "Enter a valid email",
-        "error_password_required": "Password is required"
+        "error_email_invalid": "Invalid email",
+        "error_password_required": "Password is required",
+        "error_invalid_credentials": "Incorrect email or password"
     },
     "nav": {
         "anime": "Anime",

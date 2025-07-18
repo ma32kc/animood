@@ -1,12 +1,15 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { AuthenticationService, ProfileService } from '../api';
 import PageHeader from '../components/PageHeader';
 import { Card, CardContent } from '../components/ui/card';
 import { Separator } from '@radix-ui/react-separator';
 import { Button } from '../components/ui/button';
 import { motion } from 'framer-motion';
+import AnimeGrid from '@/components/AnimeGrid';
 
 export default function ProfilePage() {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
 
   const { data: user } = useQuery({
@@ -35,11 +38,10 @@ export default function ProfilePage() {
   return (
     <div>
       <PageHeader
-        title="✨ Your Anime Profile"
-        description="AI-powered analysis of your anime mood journey"
+        title={t('profile.pageTitle')}
+        description={t('profile.pageDescription')}
       />
 
-      {/* User Info */}
       {user && (
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -69,13 +71,13 @@ export default function ProfilePage() {
         <Card className="mt-6 bg-white/5 backdrop-blur-md text-white border border-white/10">
           <CardContent className="p-6 space-y-3">
             <div className="flex justify-between items-center">
-              <h2 className="text-xl font-semibold">🧠 AI Personality Summary</h2>
+              <h2 className="text-xl font-semibold">{t('profile.aiSummaryTitle')}</h2>
               <Button
                 variant="ghost"
                 className="text-sm text-neutral-300 hover:text-white flex items-center gap-1"
                 onClick={() => refetchSummary()}
               >
-                Regenerate
+                {t('profile.regenerate')}
               </Button>
             </div>
             {isLoadingSummary ? (
@@ -95,9 +97,9 @@ export default function ProfilePage() {
       >
         <Card className="mt-6 bg-white/5 backdrop-blur-md text-white border border-white/10">
           <CardContent className="p-6">
-            <h2 className="text-xl font-semibold mb-4">📊 Mood Stats</h2>
+            <h2 className="text-xl font-semibold mb-4">{t('profile.moodStats')}</h2>
             {isLoadingEmotions ? (
-              <p className="text-neutral-400">Loading...</p>
+              <p className="text-neutral-400">{t('profile.loading')}</p>
             ) : (
               <div className="space-y-4">
                 {emotionsStats?.data?.map((mood) => (
@@ -132,32 +134,15 @@ export default function ProfilePage() {
       >
         <Card className="mt-6 bg-white/5 backdrop-blur-md text-white border border-white/10">
           <CardContent className="p-6">
-            <h2 className="text-xl font-semibold mb-4">🏆 Top Anime by Mood</h2>
+            <h2 className="text-xl font-semibold mb-4">{t('profile.topAnime')}</h2>
             {isLoadingTopAnime ? (
-              <p className="text-neutral-400">Loading...</p>
+              <p className="text-neutral-400">{t('profile.loading')}</p>
             ) : (
               <div className="space-y-6">
                 {topAnime?.map((entry) => (
                   <div key={entry.mood}>
                     <h3 className="text-lg font-semibold capitalize mb-2">{entry.mood}</h3>
-                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-                      {entry.anime.map((anime) => (
-                        <div
-                          key={anime.id}
-                          className="relative group overflow-hidden rounded-lg aspect-[2/3] bg-white/10 backdrop-blur-md border border-white/10 shadow-lg"
-                        >
-                          <img
-                            src={anime.image}
-                            alt={anime.title}
-                            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                          />
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent"></div>
-                          <div className="absolute bottom-0 left-0 right-0 p-2 text-sm font-medium text-white truncate">
-                            {anime.title}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
+                    <AnimeGrid animeList={entry.anime ?? []}/>
                     <Separator className="my-6 border-neutral-700" />
                   </div>
                 ))}

@@ -4,12 +4,12 @@ declare(strict_types=1);
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\Recommendations\GenerateRecommendationRequest;
 use App\Http\Resources\AiLogResource;
 use App\Http\Resources\AiLogResourceCollection;
 use App\Http\Resources\RecommendationResponseResource;
 use App\Models\AiLog;
 use App\Models\Anime;
+use App\Models\EpisodeLog;
 use Illuminate\Support\Facades\Auth;
 use OpenAI\Laravel\Facades\OpenAI;
 
@@ -23,15 +23,18 @@ class RecommendationsController extends Controller
 {
     /**
      * @OA\Post(
-     *     path="/api/recommendations/generate",
+     *     path="/api/recommendations/generate/{id}",
      *     operationId="generateRecommendations",
      *     summary="Generate anime recommendations based on mood and feedback",
      *     description="Returns a list of 3 anime recommendations based on user's mood and feedback for an anime",
      *     tags={"Recommendations"},
      *     security={{"sanctum":{}}},
-     *     @OA\RequestBody(
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
      *         required=true,
-     *         @OA\JsonContent(ref="#/components/schemas/GenerateRecommendationRequest")
+     *         description="EpisodeLog ID",
+     *         @OA\Schema(type="integer", example=1)
      *     ),
      *     @OA\Response(
      *         response=200,
@@ -39,16 +42,24 @@ class RecommendationsController extends Controller
      *         @OA\JsonContent(ref="#/components/schemas/RecommendationResponseResource")
      *     ),
      *     @OA\Response(
-     *         response=422,
-     *         description="Validation error"
+     *         response=403,
+     *         description="Forbidden"
+     *     ),
+     *     @OA\Response(
+     *         response=404,
+     *         description="EpisodeLog not found"
      *     )
      * )
      */
-    public function generate(GenerateRecommendationRequest $request): RecommendationResponseResource
+    public function generate(EpisodeLog $episodeLog): RecommendationResponseResource
     {
-        $anime = Anime::findOrFail($request->anime_id);
-        $mood = $request->mood;
-        $text = $request->text;
+        if ($episodeLog->user_id !== Auth::id()) {
+            abort(403, 'Forbidden');
+        }
+
+        $anime = $episodeLog->anime;
+        $mood = $episodeLog->mood;
+        $text = $episodeLog->text;
 
         $prompt = <<<PROMPT
 Ты — рекомендательная система аниме на основе эмоций.
@@ -72,12 +83,9 @@ PROMPT;
                 ['role' => 'system', 'content' => 'Ты помощник по рекомендациям аниме.'],
                 ['role' => 'user', 'content' => $prompt],
             ],
-            'temperature' => 0.7,
-            'max_tokens' => 300,
         ]);
 
         $aiContent = $response->choices[0]->message->content ?? '';
-
         $lines = preg_split('/\r\n|\r|\n/', trim($aiContent));
         $recommendations = [];
 
@@ -87,12 +95,94 @@ PROMPT;
             }
         }
 
+        $recommendedIds = [];
+        $recommendedTitles = [];
+
+        foreach ($recommendations as $recTitle) {
+            $foundAnime = null;
+            $recTitleLower = mb_strtolower($recTitle);
+            $recTitleNormalized = preg_replace('/[^a-z0-9]/u', '', $recTitleLower);
+
+            // Шаг 1: Полное совпадение
+            $foundAnime = Anime::where(function ($query) use ($recTitle) {
+                $query->where('title', $recTitle)
+                    ->orWhere('title_ru', $recTitle)
+                    ->orWhere('title_en', $recTitle)
+                    ->orWhere('title_jp', $recTitle);
+            })->first();
+
+            // Шаг 2: Совпадение в нижнем регистре
+            if (! $foundAnime) {
+                $foundAnime = Anime::where(function ($query) use ($recTitleLower) {
+                    $query->whereRaw('LOWER(title) = ?', [$recTitleLower])
+                        ->orWhereRaw('LOWER(title_ru) = ?', [$recTitleLower])
+                        ->orWhereRaw('LOWER(title_en) = ?', [$recTitleLower])
+                        ->orWhereRaw('LOWER(title_jp) = ?', [$recTitleLower]);
+                })->first();
+            }
+
+            // Шаг 3: LIKE-поиск
+            if (! $foundAnime) {
+                $foundAnime = Anime::where(function ($query) use ($recTitleLower) {
+                    $query->whereRaw('LOWER(title) LIKE ?', ["%$recTitleLower%"])
+                        ->orWhereRaw('LOWER(title_ru) LIKE ?', ["%$recTitleLower%"])
+                        ->orWhereRaw('LOWER(title_en) LIKE ?', ["%$recTitleLower%"])
+                        ->orWhereRaw('LOWER(title_jp) LIKE ?', ["%$recTitleLower%"]);
+                })->first();
+            }
+
+            // Шаг 4: Нормализация (убрать все символы кроме a-z0-9)
+            if (! $foundAnime) {
+                $foundAnime = Anime::where(function ($query) use ($recTitleNormalized) {
+                    $query->whereRaw("REPLACE(REPLACE(REPLACE(LOWER(title), ' ', ''), '-', ''), '_', '') = ?", [$recTitleNormalized])
+                        ->orWhereRaw("REPLACE(REPLACE(REPLACE(LOWER(title_ru), ' ', ''), '-', ''), '_', '') = ?", [$recTitleNormalized])
+                        ->orWhereRaw("REPLACE(REPLACE(REPLACE(LOWER(title_en), ' ', ''), '-', ''), '_', '') = ?", [$recTitleNormalized])
+                        ->orWhereRaw("REPLACE(REPLACE(REPLACE(LOWER(title_jp), ' ', ''), '-', ''), '_', '') = ?", [$recTitleNormalized]);
+                })->first();
+            }
+
+            // Шаг 5: Усечение строки
+            if (! $foundAnime) {
+                for ($i = mb_strlen($recTitle); $i > 3; $i--) {
+                    $short = mb_substr($recTitleLower, 0, $i);
+                    $foundAnime = Anime::where(function ($query) use ($short) {
+                        $query->whereRaw('LOWER(title) LIKE ?', ["$short%"])
+                            ->orWhereRaw('LOWER(title_ru) LIKE ?', ["$short%"])
+                            ->orWhereRaw('LOWER(title_en) LIKE ?', ["$short%"])
+                            ->orWhereRaw('LOWER(title_jp) LIKE ?', ["$short%"]);
+                    })->first();
+
+                    if ($foundAnime) {
+                        break;
+                    }
+                }
+            }
+
+            // Добавление результата
+            if ($foundAnime) {
+                $recommendedIds[] = $foundAnime->id;
+                $recommendedTitles[] = $foundAnime->title;
+            } else {
+                $recommendedIds[] = null;
+                $recommendedTitles[] = $recTitle;
+            }
+        }
+
         AiLog::create([
             'user_id' => Auth::id(),
-            'anime_id' => $anime->id,
+            'episode_log_id' => $episodeLog->id,
             'mood' => $mood,
             'input_text' => $text,
             'ai_response' => $aiContent,
+
+            'recommended_anime_1_id' => $recommendedIds[0] ?? null,
+            'recommended_anime_1_title' => $recommendedTitles[0] ?? null,
+
+            'recommended_anime_2_id' => $recommendedIds[1] ?? null,
+            'recommended_anime_2_title' => $recommendedTitles[1] ?? null,
+
+            'recommended_anime_3_id' => $recommendedIds[2] ?? null,
+            'recommended_anime_3_title' => $recommendedTitles[2] ?? null,
         ]);
 
         return new RecommendationResponseResource([
@@ -121,7 +211,12 @@ PROMPT;
      */
     public function history()
     {
-        $aiLogs = AiLog::with('anime')
+        $aiLogs = AiLog::with([
+            'episodeLog.anime',
+            'recommendedAnime1',
+            'recommendedAnime2',
+            'recommendedAnime3',
+        ])
             ->where('user_id', Auth::id())
             ->orderByDesc('created_at')
             ->get();
@@ -163,7 +258,6 @@ PROMPT;
      */
     public function destroy(AiLog $aiLog)
     {
-        // Проверяем авторство
         if ($aiLog->user_id !== Auth::id()) {
             abort(403, 'Forbidden');
         }
@@ -174,101 +268,4 @@ PROMPT;
             'message' => 'Deleted',
         ]);
     }
-
-    /**
-     * @OA\Post(
-     *     path="/api/recommendations/re-run/{id}",
-     *     operationId="reRunRecommendation",
-     *     summary="Re-run AI recommendation",
-     *     description="Re-generates recommendations based on existing AiLog",
-     *     tags={"Recommendations"},
-     *     security={{"sanctum":{}}},
-     *     @OA\Parameter(
-     *         name="id",
-     *         in="path",
-     *         required=true,
-     *         description="AiLog ID",
-     *         @OA\Schema(type="integer", example=1)
-     *     ),
-     *     @OA\Response(
-     *         response=200,
-     *         description="New recommendations",
-     *         @OA\JsonContent(ref="#/components/schemas/RecommendationResponseResource")
-     *     ),
-     *     @OA\Response(
-     *         response=403,
-     *         description="Forbidden"
-     *     ),
-     *     @OA\Response(
-     *         response=404,
-     *         description="AiLog not found"
-     *     )
-     * )
-     */
-    public function reRun(AiLog $aiLog): RecommendationResponseResource
-    {
-        // Проверяем авторство
-        if ($aiLog->user_id !== Auth::id()) {
-            abort(403, 'Forbidden');
-        }
-
-        $anime = $aiLog->anime;
-        $mood = $aiLog->mood;
-        $text = $aiLog->input_text;
-
-        // Формируем prompt
-        $prompt = <<<PROMPT
-Ты — рекомендательная система аниме на основе эмоций.
-
-Пользователь посмотрел аниме "{$anime->title}" и оставил такой отзыв (с эмоциональным тоном "{$mood}"):
-
-"{$text}"
-
-Порекомендуй 3 других аниме, которые могли бы подойти пользователю по настроению. Используй короткий формат списка:
-
-- Аниме 1
-- Аниме 2
-- Аниме 3
-
-Не пиши пояснений, только список.
-PROMPT;
-
-        $response = OpenAI::chat()->create([
-            'model' => 'o4-mini',
-            'messages' => [
-                ['role' => 'system', 'content' => 'Ты помощник по рекомендациям аниме.'],
-                ['role' => 'user', 'content' => $prompt],
-            ],
-            'temperature' => 0.7,
-            'max_tokens' => 300,
-        ]);
-
-        $aiContent = $response->choices[0]->message->content ?? '';
-
-        // Преобразуем ответ в массив
-        $lines = preg_split('/\r\n|\r|\n/', trim($aiContent));
-        $recommendations = [];
-
-        foreach ($lines as $line) {
-            if (preg_match('/^- (.+)/', $line, $matches)) {
-                $recommendations[] = trim($matches[1]);
-            }
-        }
-
-        // Сохраняем новый AiLog
-        $newAiLog = AiLog::create([
-            'user_id' => Auth::id(),
-            'anime_id' => $anime->id,
-            'mood' => $mood,
-            'input_text' => $text,
-            'ai_response' => $aiContent,
-        ]);
-
-        return new RecommendationResponseResource([
-            'recommendations' => $recommendations,
-            'raw_response' => $aiContent,
-        ]);
-    }
-
-
 }

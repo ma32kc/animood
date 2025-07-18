@@ -3,7 +3,6 @@
 /* tslint:disable */
 /* eslint-disable */
 import type { AiLogResource } from '../models/AiLogResource';
-import type { GenerateRecommendationRequest } from '../models/GenerateRecommendationRequest';
 import type { RecommendationResponseResource } from '../models/RecommendationResponseResource';
 import type { CancelablePromise } from '../core/CancelablePromise';
 import { OpenAPI } from '../core/OpenAPI';
@@ -12,20 +11,22 @@ export class RecommendationsService {
     /**
      * Generate anime recommendations based on mood and feedback
      * Returns a list of 3 anime recommendations based on user's mood and feedback for an anime
-     * @param requestBody
+     * @param id EpisodeLog ID
      * @returns RecommendationResponseResource Recommendations generated
      * @throws ApiError
      */
     public static generateRecommendations(
-        requestBody: GenerateRecommendationRequest,
+        id: number,
     ): CancelablePromise<RecommendationResponseResource> {
         return __request(OpenAPI, {
             method: 'POST',
-            url: '/api/recommendations/generate',
-            body: requestBody,
-            mediaType: 'application/json',
+            url: '/api/recommendations/generate/{id}',
+            path: {
+                'id': id,
+            },
             errors: {
-                422: `Validation error`,
+                403: `Forbidden`,
+                404: `EpisodeLog not found`,
             },
         });
     }
@@ -62,28 +63,6 @@ export class RecommendationsService {
             errors: {
                 403: `Forbidden`,
                 404: `AI log not found`,
-            },
-        });
-    }
-    /**
-     * Re-run AI recommendation
-     * Re-generates recommendations based on existing AiLog
-     * @param id AiLog ID
-     * @returns RecommendationResponseResource New recommendations
-     * @throws ApiError
-     */
-    public static reRunRecommendation(
-        id: number,
-    ): CancelablePromise<RecommendationResponseResource> {
-        return __request(OpenAPI, {
-            method: 'POST',
-            url: '/api/recommendations/re-run/{id}',
-            path: {
-                'id': id,
-            },
-            errors: {
-                403: `Forbidden`,
-                404: `AiLog not found`,
             },
         });
     }
