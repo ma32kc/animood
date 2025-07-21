@@ -2,13 +2,16 @@
 
 use App\Http\Controllers\AiLogController;
 use App\Http\Controllers\AnalyticsController;
+use App\Http\Controllers\CustomizationController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecommendationsController;
+use App\Http\Controllers\UserSettingController;
 use Illuminate\Support\Facades\Route;
 
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\AnimeController;
 use App\Http\Controllers\EpisodeLogController;
+use App\Http\Controllers\UserCustomizationController;
 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
@@ -24,7 +27,12 @@ Route::middleware('auth:sanctum')->get('/recommendations/history', [Recommendati
 Route::middleware('auth:sanctum')->post('/recommendations/generate', [RecommendationsController::class, 'generate']);
 Route::middleware('auth:sanctum')->delete('/ai-logs/{id}', [RecommendationsController::class, 'destroy']);
 Route::middleware('auth:sanctum')->post('/episode-logs/{episodeLog}/analyze', [EpisodeLogController::class, 'analyze']);
-
+Route::middleware('auth:sanctum')->get('/profile/settings', [UserSettingController::class, 'show']);
+Route::middleware('auth:sanctum')->put('/profile/settings', [UserSettingController::class, 'update']);
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/customizations', [CustomizationController::class, 'index']);
+    Route::post('/customizations/select', [CustomizationController::class, 'select']);
+});
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('anime', AnimeController::class)->only(['index', 'show']);

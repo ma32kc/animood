@@ -12,6 +12,7 @@ import AnalyticsPage from '../pages/AnalyticsPage';
 import AnimeDetailPage from '../pages/Anime/AnimeDetailPage';
 import LandingPage from '@/pages/Home/LandingPage';
 import DashboardPage from '@/pages/Home/DashboardPage';
+import CustomizationShopPage from '@/pages/customizations';
 
 const AppRouter = () => {
   const token = useAuthStore((state) => state.token);
@@ -46,6 +47,7 @@ const AppRouter = () => {
             { path: 'logs', element: <LogsPage /> },
             { path: 'recommendations', element: <RecommendationsPage /> },
             { path: 'analytics', element: <AnalyticsPage /> },
+            { path: 'store', element: <CustomizationShopPage /> },
           ],
         },
       ],

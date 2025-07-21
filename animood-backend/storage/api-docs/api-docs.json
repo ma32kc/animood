@@ -437,6 +437,112 @@
                 ]
             }
         },
+        "/api/customizations": {
+            "get": {
+                "tags": [
+                    "Customization"
+                ],
+                "summary": "Get available customization items grouped by type",
+                "operationId": "getCustomizationItems",
+                "responses": {
+                    "200": {
+                        "description": "Grouped customization items",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "avatar": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomizationItemResource"
+                                            }
+                                        },
+                                        "frame": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomizationItemResource"
+                                            }
+                                        },
+                                        "cover": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomizationItemResource"
+                                            }
+                                        },
+                                        "sticker": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomizationItemResource"
+                                            }
+                                        },
+                                        "status": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomizationItemResource"
+                                            }
+                                        },
+                                        "skin": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/components/schemas/CustomizationItemResource"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/customizations/select": {
+            "post": {
+                "tags": [
+                    "Customization"
+                ],
+                "summary": "Select or buy a customization item for the current user",
+                "operationId": "selectCustomizationItem",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/SelectCustomizationItemRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Selection or purchase successful",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CustomizationItemResource"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Insufficient funds or access denied"
+                    },
+                    "404": {
+                        "description": "Item not found"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
         "/api/episode-logs": {
             "get": {
                 "tags": [
@@ -972,6 +1078,66 @@
                     }
                 }
             }
+        },
+        "/api/profile/settings": {
+            "get": {
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Get user settings",
+                "operationId": "getUserSettings",
+                "responses": {
+                    "200": {
+                        "description": "Current user settings",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserSettingResource"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Settings"
+                ],
+                "summary": "Update user settings",
+                "operationId": "updateUserSettings",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/UpdateUserCustomizationRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Updated user settings",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserSettingResource"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
         }
     },
     "components": {
@@ -1078,6 +1244,48 @@
                     "text": {
                         "type": "string",
                         "example": "Это было очень легкое и радостное аниме, мне понравились герои."
+                    }
+                },
+                "type": "object"
+            },
+            "SelectCustomizationItemRequest": {
+                "required": [
+                    "customization_item_id"
+                ],
+                "properties": {
+                    "customization_item_id": {
+                        "description": "ID выбранного предмета",
+                        "type": "integer",
+                        "example": 1
+                    }
+                },
+                "type": "object"
+            },
+            "UpdateUserCustomizationRequest": {
+                "required": [
+                    "theme"
+                ],
+                "properties": {
+                    "theme": {
+                        "description": "UI theme",
+                        "type": "string",
+                        "enum": [
+                            "dark",
+                            "light"
+                        ],
+                        "example": "dark"
+                    },
+                    "avatar": {
+                        "description": "Avatar identifier or path",
+                        "type": "string",
+                        "example": "avatar1.png",
+                        "nullable": true
+                    },
+                    "mood_emoji": {
+                        "description": "Mood emoji",
+                        "type": "string",
+                        "example": "😎",
+                        "nullable": true
                     }
                 },
                 "type": "object"
@@ -1213,6 +1421,43 @@
                     "token": {
                         "type": "string",
                         "example": "eyJ0eXAiOiJKV1QiLCJhbGci..."
+                    }
+                },
+                "type": "object"
+            },
+            "CustomizationItemResource": {
+                "title": "CustomizationItemResource",
+                "properties": {
+                    "id": {
+                        "type": "integer",
+                        "example": 1
+                    },
+                    "name": {
+                        "type": "string",
+                        "example": "Neon Avatar"
+                    },
+                    "type": {
+                        "type": "string",
+                        "example": "avatar"
+                    },
+                    "price": {
+                        "type": "integer",
+                        "example": 100
+                    },
+                    "preview_url": {
+                        "type": "string",
+                        "format": "url",
+                        "example": "https://cdn.site/avatar.png"
+                    },
+                    "owned": {
+                        "description": "Пользователь владеет предметом",
+                        "type": "boolean",
+                        "example": true
+                    },
+                    "is_selected": {
+                        "description": "Предмет выбран пользователем",
+                        "type": "boolean",
+                        "example": false
                     }
                 },
                 "type": "object"
@@ -1377,7 +1622,8 @@
                 "required": [
                     "id",
                     "name",
-                    "email"
+                    "email",
+                    "balance"
                 ],
                 "properties": {
                     "id": {
@@ -1398,6 +1644,10 @@
                         "format": "date-time",
                         "nullable": true
                     },
+                    "balance": {
+                        "type": "integer",
+                        "example": 0
+                    },
                     "created_at": {
                         "type": "string",
                         "format": "date-time"
@@ -1405,6 +1655,27 @@
                     "updated_at": {
                         "type": "string",
                         "format": "date-time"
+                    }
+                },
+                "type": "object"
+            },
+            "UserSettingResource": {
+                "properties": {
+                    "theme": {
+                        "type": "string",
+                        "example": "dark"
+                    },
+                    "avatar": {
+                        "type": "string",
+                        "example": "avatar1.png"
+                    },
+                    "mood_emoji": {
+                        "type": "string",
+                        "example": "😎"
+                    },
+                    "language": {
+                        "type": "string",
+                        "example": "ru"
                     }
                 },
                 "type": "object"
@@ -1439,6 +1710,10 @@
             "description": "User authentication and authorization"
         },
         {
+            "name": "Customization",
+            "description": "User customization items"
+        },
+        {
             "name": "Episode Logs",
             "description": "User episode logs"
         },
@@ -1453,6 +1728,10 @@
         {
             "name": "Shikimori",
             "description": "Integration with Shikimori API"
+        },
+        {
+            "name": "Settings",
+            "description": "Settings"
         }
     ]
 }

@@ -5,6 +5,7 @@ namespace App\Models;
 // use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -24,6 +25,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'balance',
     ];
 
     /**
@@ -57,6 +59,21 @@ class User extends Authenticatable
     public function features(): BelongsToMany
     {
         return $this->belongsToMany(Feature::class, 'user_features')->withTimestamps();
+    }
+
+    public function settings(): HasOne
+    {
+        return $this->hasOne(UserSetting::class);
+    }
+
+    public function customizations(): HasMany
+    {
+        return $this->hasMany(UserCustomization::class);
+    }
+
+    public function selectedCustomizations(): HasMany
+    {
+        return $this->customizations()->where('is_active', true);
     }
 
 }
